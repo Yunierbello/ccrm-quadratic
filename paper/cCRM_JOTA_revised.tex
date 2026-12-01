@@ -202,6 +202,13 @@ projections, and Section~\ref{sec:conc} closes with open questions.
 
 \section{Preliminaries}\label{sec:prelim}
 
+This section collects what the proofs of Sections~\ref{sec:main}
+and~\ref{sec:affine} use: elementary facts on projections, the local
+error bound, smooth boundaries and their curvature, and the properties
+of one cCRM step. Most of it is standard. We include short proofs so
+that every step of the later arguments can be checked; the only results
+taken from~\cite{Behling:2024} are collected in Lemma~\ref{lem:background}.
+
 We write $\scal{\cdot}{\cdot}$ and $\norm{\cdot}$ for the Euclidean inner
 product and norm, $B(z,\rho)$ for the open ball of center $z$ and radius
 $\rho$, and $\inte C$ and $\partial C$ for the interior and the boundary
@@ -225,6 +232,10 @@ and in particular $P_C$ is nonexpansive. If $w\notin C$, then $P_C(w)\in
 $P_C(w)+t(w-P_C(w))$ with $t>0$ small would lie in $C$ and be closer to
 $w$.
 
+Projecting any point of the segment between $w$ and $P_C(w)$ gives the
+same point. This observation is the reason why one step of cCRM
+costs four projections and not five (see~\cref{eq:step}).
+
 \begin{lemma}\label{lem:segment}
 Let $C\subset\re^n$ be nonempty, closed and convex, let $w\in\re^n$, and
 set $p\coloneqq P_C(w)$. For every $t\in[0,1]$, $P_C(w+t(p-w))=p$ and
@@ -239,6 +250,10 @@ $\dist(y,C)=\norm{y-p}=(1-t)\norm{w-p}$.\qed
 \end{proof}
 
 \subsection{Fej\'er Monotonicity and Rates}
+
+Like MAP and DR, cCRM never moves away from a point of $X\cap Y$. We use
+this property to compare the distance of an iterate to the limit with its
+distance to $X\cap Y$, and then define the rates we prove.
 
 A sequence $(w^k)_{k\geq 0}$ is Fej\'er monotone with respect to a
 nonempty set $M$ if $\norm{w^{k+1}-s}\leq\norm{w^k-s}$ for all $s\in M$
@@ -260,6 +275,10 @@ $\norm{\bar w-s}\leq\dist(w^k,M)$, and the triangle inequality gives
 $\norm{w^k-\bar w}\leq\norm{w^k-s}+\norm{s-\bar w}\leq 2\dist(w^k,M)$.\qed
 \end{proof}
 
+By Lemma~\ref{lem:fejer}, a rate can be stated for $\norm{w^k-\bar w}$
+or for $\dist(w^k,M)$; the two quantities differ by a factor of at most
+$2$.
+
 We say that a sequence $(t_k)_{k\geq 0}$ of nonnegative numbers
 converges to zero Q-quadratically with constant $C\geq 0$ if for every
 $\varepsilon>0$
@@ -273,6 +292,11 @@ $k$, Q-quadratic convergence with constant $C$ means
 $\limsup_{k}t_{k+1}/t_k^2\leq C$.
 
 \subsection{The Local Error Bound}
+
+A quadratic rate needs two things: each step must bring the iterate
+quadratically close to both sets, and being close to both sets must
+imply being close to their intersection. The second requirement is the
+local error bound.
 
 \begin{definition}\label{def:omega}
 Let $X,Y\subset\re^n$ be closed convex sets and $\bar z\in X\cap Y$. If
@@ -308,9 +332,12 @@ Let $X,Y\subset\re^n$ be closed convex sets and $\bar z\in X\cap Y$.
 \end{lemma}
 
 \begin{proof}
-Only the case $\bar z\notin\inte(X\cap Y)$ needs proof. Let
-$z\notin X\cap Y$ and $m\coloneqq\max\{\dist(z,X),\dist(z,Y)\}$, so that
-$m>0$.
+Only the case $\bar z\notin\inte(X\cap Y)$ needs proof. In both parts the
+idea is the same: move from $z$ (in part~(b), from its projection onto
+$Y$) toward a point $x_0$ surrounded by a ball contained in $X$, just far
+enough to land in both sets. The length of this move is proportional to
+the distances of $z$ to $X$ and to $Y$. Let $z\notin X\cap Y$ and $m\coloneqq\max\{\dist(z,X),
+\dist(z,Y)\}$, so that $m>0$.
 
 (a) Choose $x_0\in\re^n$ and $\delta>0$ such that the closed ball of
 center $x_0$ and radius $\delta$ is contained in $X\cap Y$, and set
@@ -350,6 +377,11 @@ $\omega(\bar z)\geq\delta/(\delta+2\norm{\bar z-x_0})>0$.\qed
 
 \subsection{Boundaries of Class $\mathcal C^2$}
 
+The first requirement, quadratic closeness after one step, comes from
+curvature. We describe a smooth boundary by a single defining function,
+express the normal cone through its gradient, and then prove the
+estimate on which the main theorem rests (Lemma~\ref{lem:curvature}).
+
 \begin{definition}\label{def:C2}
 Let $C\subset\re^n$ be closed and convex and let $\bar z\in\partial C$.
 We say that $\partial C$ is of class $\mathcal C^2$ near $\bar z$ if
@@ -380,6 +412,10 @@ and the boundary point $(a\cos t,b\sin t)$,
   \kappa=\frac{ab}{(a^2\sin^2t+b^2\cos^2t)^{3/2}}.
 \end{equation}
 
+The defining function also describes the normal cone. This is what
+connects projections, which are characterized by normal cones, with
+tangent hyperplanes.
+
 \begin{lemma}\label{lem:normal}
 Let $\partial C$ be of class $\mathcal C^2$ near $\bar z$, with $U$ and
 $g$ as in Definition~\ref{def:C2}. Then $\partial C\cap U=\{z\in U:\
@@ -388,6 +424,9 @@ g(z)=0\}$, and $N_C(p)=\{t\nabla g(p):\ t\geq 0\}$ for every $p\in
 \end{lemma}
 
 \begin{proof}
+The inclusion of the ray in $N_C(p)$ is the first-order condition; for
+the reverse inclusion we show that a normal vector has no component
+orthogonal to $\nabla g(p)$.
 If $z\in U$ and $g(z)<0$, then $g<0$ on a neighborhood of $z$ contained
 in $U$, so $z\in\inte C$. If $g(z)=0$, then $g(z+t\nabla g(z))>0$ for
 small $t>0$ because $\nabla g(z)\neq 0$, so $z\in\partial C$. This proves
@@ -458,6 +497,15 @@ with $\scal{\nabla g(p)}{w-p}\leq 0$.
 \end{lemma}
 
 \begin{proof}
+Here is the idea. If $w$ lies on the tangent hyperplane at $p$, a
+second-order Taylor expansion gives, approximately,
+$g(w)\leq\tfrac12\kappa\norm{\nabla g(\bar z)}\norm{w-p}^2$; moving from
+$w$ in the direction $-\nu(p)$ decreases $g$ at a rate close to
+$\norm{\nabla g(\bar z)}$; so a step of length about
+$\tfrac{\kappa}{2}\norm{w-p}^2$ brings $w$ back into $C$. The work lies
+in making the error terms uniform in $p$, and for this reason all
+constants are fixed before $p$ and $w$ are chosen.
+
 Choose $\rho>0$ such that the closed ball $\bar B$ of center $\bar z$ and
 radius $4\rho$ is contained in $U$, and set
 $m\coloneqq\min_{\bar B}\norm{\nabla g}>0$ and
@@ -553,6 +601,9 @@ $\norm{\nabla g(p)}\geq\norm{\nabla g(\bar z)}-\theta_3(\delta)$ and Steps
 and $F(\delta)\leq\kappa+2\eta$ gives~\cref{eq:curv_est}.\qed
 \end{proof}
 
+Balls show that the constant in Lemma~\ref{lem:curvature} is the right
+one.
+
 \begin{remark}\label{rem:halffactor}
 The factor $\tfrac12$ in~\cref{eq:curv_est} cannot be improved. For a
 ball of radius $r$, a boundary point $p$ and $w=p+h$ with $h$ orthogonal
@@ -564,6 +615,12 @@ r^2+\norm{h}^2$ and $\sqrt{r^2+\tau}-r\leq\tau/(2r)$ for $\tau\geq 0$.
 \end{remark}
 
 \subsection{Facts on cCRM}
+
+We now turn to the method itself. The circumcenter of three points need
+not exist. The analysis of~\cite{Behling:2024} shows that at centralized
+points it does exist and does not increase the distance to any point of
+$X\cap Y$ (Lemma~\ref{lem:background}(b) below); this is why cCRM applies
+the circumcenter at $z_C$ and not at $z$. We recall what we need.
 
 Following~\cite[Definition~2.1]{Behling:2024}, a point $z$ is centralized
 with respect to $X,Y$ if $\scal{R_X(z)-z}{R_Y(z)-z}\leq 0$, and strictly
@@ -597,6 +654,11 @@ of~\cref{eq:cCRM} from a point $z$:
 By Lemma~\ref{lem:segment}, $P_X(z_C)=p$, so $R_X(z_C)=2p-z_C$ and
 $R_Y(z_C)=2q-z_C$, and $T(z)$ is computed from the four projections
 in~\cref{eq:step}.
+
+The next lemma describes one step in this notation. Part~(b) is the case
+analysis on which the proof of Theorem~\ref{thm:main} is built, and
+part~(c) bounds the length of the circumcenter step by the current
+distance to $X\cap Y$.
 
 \begin{lemma}\label{lem:step}
 Let $X,Y\subset\re^n$ be closed convex sets with $X\cap Y\neq\emptyset$,
@@ -647,6 +709,16 @@ $\norm{T(z)-z_C}^2\leq\norm{z_C-s}^2-\norm{T(z)-s}^2\leq\norm{z_C-s}^2
 \end{proof}
 
 \section{Q-Quadratic Convergence}\label{sec:main}
+
+We can now prove the main result. In the typical case the argument is
+short: the circumcenter $T(z^k)$
+lies on the tangent hyperplanes to $\partial X$ at $p^k$ and to
+$\partial Y$ at $q^k$, the points of~\cref{eq:step} computed from $z^k$,
+and both points are within $d_k$ of $T(z^k)$. By
+Lemma~\ref{lem:curvature}, $T(z^k)$ is then within $O(d_k^2)$ of each
+set, and the error bound turns this into $d_{k+1}=O(d_k^2)$. Part~(a) of
+the theorem disposes of limits that are interior points of one of the
+sets.
 
 \begin{theorem}\label{thm:main}
 Let $X,Y\subset\re^n$ be closed convex sets with $\inte(X\cap Y)\neq
@@ -755,6 +827,9 @@ $\norm{z^{k+1}-\bar z}\leq 2d_{k+1}\leq 2(C+\varepsilon)d_k^2\leq
 2(C+\varepsilon)\norm{z^k-\bar z}^2$.\qed
 \end{proof}
 
+The proof also shows where the constant comes from, and this is useful
+when comparing the bound with experiments.
+
 \begin{remark}\label{rem:constant}
 The proof bounds $d_{k+1}$ by the product of three factors: the
 error-bound factor $1/\omega$ from~\cref{eq:EB}; the curvature factor
@@ -769,6 +844,10 @@ z)>0$. The weight $2\kappa_Y/3$ in~\cref{eq:C} comes from Case 2 alone,
 in which the step is the projection $p$ onto $X$ and the curvature of $Y$
 is measured from the base point $w$ rather than from $q$.
 \end{remark}
+
+Theorem~\ref{thm:main} requires $X\cap Y$ to have interior points. When
+both sets lie in a proper affine subspace this fails, but only for a
+trivial reason, as the next remark explains.
 
 \begin{remark}\label{rem:hull}
 Suppose that $X$ and $Y$ have the same affine hull $L$, of dimension $d$,
@@ -795,7 +874,14 @@ same reduction transfers Theorem~\ref{thm:orig} to this setting.
 
 \section{Affine Constraints}\label{sec:affine}
 
-\subsection{One Set Is Affine}
+In many feasibility problems one of the sets is an affine subspace, for
+example when linear equations are combined with a cone constraint. The
+two sets then have different affine hulls, so Remark~\ref{rem:hull} does
+not apply, and $X\cap Y$ has empty interior unless $Y$ is the whole
+space. Theorem~\ref{thm:main} nevertheless extends to this case, because
+after the first step the cCRM iterates never leave the affine subspace.
+This is not obvious from the definition, since the circumcenter is
+computed from reflections through both sets.
 
 \begin{lemma}\label{lem:affine}
 Let $X\subset\re^n$ be closed and convex, let $Y\subset\re^n$ be an
@@ -804,7 +890,11 @@ by~\cref{eq:cCRM}. Then $T(z)\in Y$ for every $z\in\re^n$.
 \end{lemma}
 
 \begin{proof}
-Use the notation~\cref{eq:step}, let $V\coloneqq Y-Y$ and let $P_V$ and
+The points $z_C$ and $R_Y(z_C)$ are mirror images of each other through
+$Y$, and the circumcenter is equidistant from them. Together with the
+fact that the circumcenter lies in the affine hull of the three points,
+this forces it into $Y$. In detail,
+use the notation~\cref{eq:step}, let $V\coloneqq Y-Y$ and let $P_V$ and
 $P_N$ be the orthogonal projections onto $V$ and onto its orthogonal
 complement. Since $w\in Y$, $P_Y(y)=w+P_V(y-w)$ for all $y\in\re^n$. Set
 $e\coloneqq p-w$, so that $z_C=w+\tfrac12e$, $q=w+\tfrac12P_V(e)$ and
@@ -825,6 +915,10 @@ $\norm{T(z)-z_C}=\norm{T(z)-R_Y(z_C)}$ reads
 $(\beta-\tfrac12)^2\norm{P_N(e)}^2=(\beta+\tfrac12)^2\norm{P_N(e)}^2$,
 which forces $\beta=0$. Hence $T(z)=q+\alpha P_V(e)\in Y$.\qed
 \end{proof}
+
+Since every iterate after the first lies in $Y$, the distance to $Y$
+plays no role in the estimate, and only the curvature of $X$ enters the
+constant. This gives the following analogue of Theorem~\ref{thm:main}.
 
 \begin{theorem}\label{thm:affine}
 Let $X\subset\re^n$ be closed and convex, let $Y\subset\re^n$ be an
@@ -885,8 +979,6 @@ that $\partial X$ is of class $\mathcal C^2$ near $\bar z$ and that
 $\kappa_X(\bar z)=\kappa$, and Theorem~\ref{thm:affine} applies.\qed
 \end{proof}
 
-\subsection{Conic and Spectral Constraints}
-
 We apply Corollary~\ref{cor:constraint} to the cone of positive
 semidefinite matrices and to the second-order cone, and
 Remark~\ref{rem:hull} to two matrix problems whose sets share an affine
@@ -937,6 +1029,9 @@ for $\Sigma\in X$ and $i=1,2$, so it is not a ray, in contradiction with
 Lemma~\ref{lem:normal}.
 \end{example}
 
+The second-order cone is easier to handle, because its boundary is smooth
+everywhere except at the apex.
+
 \begin{example}\label{ex:soc}
 Let $\mathcal K\coloneqq\{(t,u)\in\re\times\re^p:\ \norm{u}\leq t\}$ be the
 second-order cone, let $E\in\re^{p\times n}$, $e\in\re^p$, $c\in\re^n$
@@ -974,6 +1069,12 @@ $g_1,\dots,g_r$ of this form if $z_0$ satisfies all of them strictly and
 only one, say $g_i$, is active at $\bar z$: the function
 $\max_jg_j$ is convex and finite and coincides with $g_i$ near $\bar z$.
 \end{example}
+
+The last two problems have the form of Remark~\ref{rem:hull}: both sets
+lie in an affine subspace $L$ and are described there by convex
+inequalities. Lemma~\ref{lem:sublevel} again reduces the hypotheses to
+the smoothness of the defining functions at the limit, and it also
+yields the transversality of the boundaries to $L$.
 
 \begin{example}\label{ex:hull}
 Let $L\subset\re^n$ be an affine subspace with direction space $V$, let
@@ -1051,6 +1152,12 @@ has no closed form.
 
 \section{Two Planar Examples}\label{sec:examples}
 
+We close the theoretical part with two examples in the plane. For two
+discs everything can be computed, and we compare the constant of
+Theorem~\ref{thm:main} with the observed one. For an epigraph and a line
+we show that without the interiority assumptions the rate drops to
+linear.
+
 \begin{example}\label{ex:disks}
 Let $X$ and $Y$ be the closed discs of radius $2$ centered at $(0,0)$ and
 at $(\sqrt{15},0)$. Both discs have
@@ -1079,7 +1186,6 @@ $2$ & $3.70\times10^{-3}$ & $2.03\times10^{-3}$ & $0.549$ \\
 $3$ & $7.51\times10^{-6}$ & $4.17\times10^{-6}$ & $0.555$ \\
 $4$ & $3.13\times10^{-11}$ & $1.74\times10^{-11}$ & $0.555$ \\
 $5$ & $5.45\times10^{-22}$ & $3.03\times10^{-22}$ & $0.555$ \\
-$6$ & $1.65\times10^{-43}$ & & \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -1299,7 +1405,6 @@ $2$ & $3.01\times10^{-5}$ & $2.85\times10^{-6}$ & $0.0945$ \\
 $3$ & $8.59\times10^{-11}$ & $8.09\times10^{-12}$ & $0.0942$ \\
 $4$ & $6.95\times10^{-22}$ & $6.55\times10^{-23}$ & $0.0942$ \\
 $5$ & $4.55\times10^{-44}$ & $4.28\times10^{-45}$ & $0.0942$ \\
-$6$ & $1.95\times10^{-88}$ & & \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -1341,7 +1446,6 @@ $2$ & $5.98\times10^{-7}$ & $1.14\times10^{-7}$ & $0.1901$ \\
 $3$ & $6.79\times10^{-14}$ & $3.35\times10^{-15}$ & $0.04926$ \\
 $4$ & $2.27\times10^{-28}$ & $1.12\times10^{-29}$ & $0.04926$ \\
 $5$ & $2.54\times10^{-57}$ & $1.25\times10^{-58}$ & $0.04926$ \\
-$6$ & $3.19\times10^{-115}$ & & \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -1378,7 +1482,6 @@ $2$ & $1.28\times10^{-6}$ & $3.06\times10^{-9}$ & $0.002391$ \\
 $3$ & $3.91\times10^{-15}$ & $9.34\times10^{-18}$ & $0.002391$ \\
 $4$ & $3.65\times10^{-32}$ & $8.73\times10^{-35}$ & $0.002391$ \\
 $5$ & $3.19\times10^{-66}$ & $7.63\times10^{-69}$ & $0.002391$ \\
-$6$ & $2.43\times10^{-134}$ & & \\
 \bottomrule
 \end{tabular}
 \end{table}
