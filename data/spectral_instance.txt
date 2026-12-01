@@ -1,4 +1,4 @@
-# Fixed-trace spectral feasibility instance in S^8 (Section 5 of the paper).
+# Fixed-trace spectral feasibility instance in S^8 (Section 6 of the paper).
 # Block 1: center Shat of the Frobenius ball Y (8 rows).  Block 2: starting point Z0 (8 rows).
 # Both are symmetric with trace 1.  Entries are IEEE doubles printed with 17 significant digits.
 # Provenance: NumPy default_rng(20260606) (PCG64); A, B = standard_normal((8,8)) drawn in that order;
