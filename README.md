@@ -21,7 +21,7 @@ check fails.
 │   │                         # Dykstra's algorithm, PASS/FAIL ledger
 │   ├── problems.jl           # projections: ellipse, ball, fixed-trace spectral set,
 │   │                         # PSD cone, affine subspaces of symmetric matrices
-│   ├── verify_numerics.jl    # BigFloat checks of the lemmas and examples (45 checks)
+│   ├── verify_numerics.jl    # BigFloat checks of the lemmas and examples (51 checks)
 │   ├── run_experiments.jl    # Section 6: Problems A, B, C (15 checks), Tables 3-6, Figure 1
 │   ├── problem_c_limits.jl   # Problem C: limits from the random starts, choice of z^0 (1 check)
 │   └── Project.toml
@@ -59,8 +59,8 @@ epigraph example with β = 0, which loses many digits to cancellation).
 
 | Paper | Check |
 |---|---|
-| Example 5.1, two discs | Table 1; the nearest point is the corner; ω = 1/4 (bisector and circles of radius 1e-10, 1e-20, 1e-40); the three factors of Remark 3.1; constants C0 = 1 and C = 4/3 |
-| Lemma 2.1, Lemma 2.8(a), Lemma 2.8(c), [8, Lemma 2.5] | four-projection step = five-projection step; the descent inequalities, on random instances |
+| Example 5.1, two discs | Table 1; the nearest point is the corner; ω = 1/4 (bisector and circles of radius 1e-10, 1e-20, 1e-40); the three factors of Remark 3.1; the constant C = 1 of Theorem 3.1 and the factor 1.8 |
+| Lemma 2.1, Lemma 2.8(a)-(c), [8, Lemma 2.5] | four-projection step = five-projection step; the descent inequalities; z_C ∈ X ∪ Y forces z_C ∈ X ∩ Y (discs, ellipses, and 84,600 random triples with balls, boxes and half-spaces) |
 | Lemma 2.6 | exact for balls (no remainder); limsup ≤ 1 for an ellipse |
 | Lemma 4.1 | T(z) ∈ Y for an ellipsoid and a line, and for the PSD cone and an affine subspace |
 | Example 4.1 | curvature of the PSD cone at a rank-(n−1) matrix equals 1/λ_2 |
@@ -70,7 +70,8 @@ epigraph example with β = 0, which loses many digits to cancellation).
 | Example 5.2, β = 0 | the seven expansion coefficients for α ∈ {1.5, 2, 2.5, 3}; iterates stay on {y = 0}; rate 1 − 1/α; the sequences for the half-plane and the line coincide |
 | Example 5.2, β = 1/100 | quotients 3.62, 4.27, 4.30 for α = 1.5, 2, 3 |
 | Section 7 | two ellipses in different planes of R^3: quotient 0.1471 |
-| Section 6, Problem B | the centralized points z_C^k stay outside X ∪ Y, so the constant C0 of Theorem 3.1 applies |
+| Section 6, Problem B | the factors of Remark 3.1 along the trajectory: 1.006, curvature seen by the step 5.39e4 (about κ_X/82), step ratio 1.35e-3 |
+| Example 5.2, β = 1/100 | κ_X, ω and the constant κ_X/(2ω) = 9.63, 9.56, 9.05 of Theorem 4.1, above the observed constants |
 
 `run_experiments.jl` runs cCRM in 512-bit arithmetic for Tables 3-5, and cCRM,
 MAP and DR in `Float64` for Figure 1 and Table 6.
@@ -96,6 +97,9 @@ MAP and DR in `Float64` for Figure 1 and Table 6.
   governing sequence, which overstated its cost.
 * All tables of quotients in 512-bit arithmetic.
 * New checks for Examples 4.1-4.3 and the open question of Section 7.
+* New checks of Lemma 2.8(b) (z_C in X or Y forces z_C in X and Y), of the
+  factors of Remark 3.1 in Problem B, and of the constant of Theorem 4.1 in
+  Example 5.2.
 * Removed: the root-level copies of the scripts, the old ellipsoid figure and
   history, and the arXiv PDF.
 
