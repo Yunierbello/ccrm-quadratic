@@ -1,0 +1,96 @@
+(1) Table 1: overlapping discs, z0 = (sqrt(15)/2, 4, 1/2)
+    k  |z^k - zbar| |z^k+1 - zbar|  linear ratio  quad ratio
+    0    3.5355e+00    9.2403e-02    2.6135e-02     0.00739
+    1    9.2403e-02    3.6981e-03    4.0022e-02     0.43312
+    2    3.6981e-03    7.5138e-06    2.0318e-03     0.54941
+    3    7.5138e-06    3.1341e-11    4.1712e-06     0.55513
+    4    3.1341e-11    5.4529e-22    1.7398e-11     0.55513
+    5    5.4529e-22    1.6506e-43    3.0271e-22     0.55513
+  [PASS] Table 1, error columns: six values agree to 3 significant digits
+         (numeric, BigFloat 256 bits)
+  [PASS] Table 1, linear-ratio column: five values agree to 3 significant digits
+         (numeric, BigFloat 256 bits)
+  [PASS] Table 1, quadratic-ratio column: five values agree to 3 decimals
+         (numeric, BigFloat 256 bits)
+  [PASS] iterates lie in L from k = 1 on (third coordinate exactly 0)
+         (numeric, BigFloat 256 bits)
+  [PASS] quadratic ratio rounds to 0.5551 for k = 3, 4, 5 and |q_5 - q_4| < 1e-7
+         (numeric, BigFloat 256 bits)  q_3 = 0.555132295142, q_4 = 0.555129751647, q_5 = 0.555129721054
+
+(2) Nearest point, error-bound modulus, rate accounting
+  [PASS] dist(z^k, X∩Y) = |z^k - zbar| for k = 1..6 (nearest point is the corner)
+         (numeric, BigFloat 256 bits)
+  [PASS] dist(z^0, X∩Y) = |z^0 - zbar| (z^0 lies off the plane L)
+         (numeric, BigFloat 256 bits)
+   max(dist(z^4,X), dist(z^4,Y)) / |z^3 - zbar|^2 = 0.14002
+   max(dist(z^4,X), dist(z^4,Y)) / |z^4 - zbar|   = 0.25222
+   |z^4 - P_X(z_C^3)| / |z^3 - zbar|              = 0.74175
+  [PASS] error-bound ratio along the trajectory, at z^4, rounds to 0.252
+         (numeric, BigFloat 256 bits)
+  [PASS] contraction |T z - P_X(z_C)| / dist at k = 3 rounds to 0.742
+         (numeric, BigFloat 256 bits)
+   modulus omega = liminf max(dist(z,X),dist(z,Y)) / dist(z,X∩Y):
+     rho = 1e-02: min over 7200 directions = 0.252340810289
+     rho = 1e-04: min over 7200 directions = 0.250023437207
+     rho = 1e-08: min over 7200 directions = 0.250000002344
+     rho = 1e-16: min over 7200 directions = 0.250000000000
+  [PASS] omega = 1/4: the minimum on circles of radius 1e-16 is within 1e-12 of 1/4
+         (numeric, BigFloat 256 bits; grid of 7200 directions, 4 radii)  exact value sin(half the corner angle) = 1/4, since cos(angle) = 7/8
+  [PASS] observed constant 0.5551 is below (1/2) kappa / omega = 1
+         (numeric, BigFloat 256 bits)
+
+(3) Descent inequality |T z - s|^2 <= |z - s|^2 - (1/8)|z - T z|^2
+  [PASS] descent inequality holds on 96 (z, s) instances (4 starts x 4 solutions x 6 steps)
+         (numeric, BigFloat 256 bits)  smallest slack = 0.000e+00
+
+(4) Tangent-hyperplane estimate: dist(T z, X) / [(1/2) kappa |T z - P_X(z_C)|^2]
+   k = 0: ratio = 0.994538488392
+   k = 1: ratio = 0.999771565248
+   k = 2: ratio = 0.999999534657
+   k = 3: ratio = 0.999999999998
+   k = 4: ratio = 1.000000000000
+   k = 5: ratio = 1.000000000000
+  [PASS] ratio <= 1 at every step, up to 1e-25 rounding (for a ball the bound has no remainder)
+         (numeric, BigFloat 256 bits)
+  [PASS] ratio -> 1: |ratio - 1| < 1e-20 at k = 5 (the factor 1/2 is sharp)
+         (numeric, BigFloat 256 bits)
+
+(5) Epigraph example, beta = 0   [BigFloat, 2048 bits]
+   leading coefficients at x = 1e-8:
+     alpha = 1.5: max |coefficient - target| = 1.35e-07
+     alpha = 2.0: max |coefficient - target| = 3.60e-15
+     alpha = 2.5: max |coefficient - target| = 7.50e-23
+     alpha = 3.0: max |coefficient - target| = 1.35e-30
+  [PASS] expansions of u, v, a, h, p, p - a, p^alpha - h: 7 coefficients x 4 exponents within 1e-6
+         (numeric, BigFloat 2048 bits; alpha in {1.5, 2, 2.5, 3})  worst deviation 1.35e-07
+   full cCRM iteration from z0 = (0.3, 0), 120 steps:
+     alpha = 1.5: x_120/x_119 = 0.333333333333333 (1 - 1/alpha = 0.333333333333333), x_120 = 7.88e-59
+  [PASS] alpha = 1.5: iterates stay on {y = 0} and match the closed formula
+         (numeric, BigFloat 2048 bits)  max |y| ~ 1e-618, max relative formula gap ~ 1e-560
+  [PASS] alpha = 1.5: ratio x_{k+1}/x_k -> 1 - 1/alpha (gap < 1e-30 at k = 119)
+         (numeric, BigFloat 2048 bits)  gap ~ 1e-58, x_119^(2 alpha - 2) ~ 1e-58
+  [PASS] alpha = 1.5: sequences for {X, Y} and {X, Y'} coincide (Y' = line y = 0)
+         (numeric, BigFloat 2048 bits)  largest difference over 120 steps: 0
+     alpha = 2.0: x_120/x_119 = 0.500000000000000 (1 - 1/alpha = 0.500000000000000), x_120 = 1.67e-37
+  [PASS] alpha = 2.0: iterates stay on {y = 0} and match the closed formula
+         (numeric, BigFloat 2048 bits)  max |y| ~ 1e-617, max relative formula gap ~ 1e-545
+  [PASS] alpha = 2.0: ratio x_{k+1}/x_k -> 1 - 1/alpha (gap < 1e-30 at k = 119)
+         (numeric, BigFloat 2048 bits)  gap ~ 1e-73, x_119^(2 alpha - 2) ~ 1e-73
+  [PASS] alpha = 2.0: sequences for {X, Y} and {X, Y'} coincide (Y' = line y = 0)
+         (numeric, BigFloat 2048 bits)  largest difference over 120 steps: 0
+     alpha = 2.5: x_120/x_119 = 0.600000000000000 (1 - 1/alpha = 0.600000000000000), x_120 = 6.29e-28
+  [PASS] alpha = 2.5: iterates stay on {y = 0} and match the closed formula
+         (numeric, BigFloat 2048 bits)  max |y| ~ 1e-604, max relative formula gap ~ 1e-537
+  [PASS] alpha = 2.5: ratio x_{k+1}/x_k -> 1 - 1/alpha (gap < 1e-30 at k = 119)
+         (numeric, BigFloat 2048 bits)  gap ~ 1e-81, x_119^(2 alpha - 2) ~ 1e-81
+  [PASS] alpha = 2.5: sequences for {X, Y} and {X, Y'} coincide (Y' = line y = 0)
+         (numeric, BigFloat 2048 bits)  largest difference over 120 steps: 0
+     alpha = 3.0: x_120/x_119 = 0.666666666666667 (1 - 1/alpha = 0.666666666666667), x_120 = 2.11e-22
+  [PASS] alpha = 3.0: iterates stay on {y = 0} and match the closed formula
+         (numeric, BigFloat 2048 bits)  max |y| ~ 1e-596, max relative formula gap ~ 1e-532
+  [PASS] alpha = 3.0: ratio x_{k+1}/x_k -> 1 - 1/alpha (gap < 1e-30 at k = 119)
+         (numeric, BigFloat 2048 bits)  gap ~ 1e-86, x_119^(2 alpha - 2) ~ 1e-87
+  [PASS] alpha = 3.0: sequences for {X, Y} and {X, Y'} coincide (Y' = line y = 0)
+         (numeric, BigFloat 2048 bits)  largest difference over 120 steps: 0
+------------------------------------------------------------------------
+27 checks: 27 PASS, 0 FAIL
