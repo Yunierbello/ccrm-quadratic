@@ -1,125 +1,103 @@
 ========================================================================
 (A) Two ellipses in R^2, z0 = (1.5, 3.0)
 ========================================================================
-cCRM
-    k          dist  linear ratio    quad ratio
-    0    2.6511e+00    6.5474e-03        0.0025
-    1    1.7358e-02    1.7364e-03        0.1000
-    2    3.0141e-05    2.8492e-06        0.0945
-    3    8.5879e-11    6.4639e-06           ---
-    4    5.5511e-16           ---           ---
-MAP
-    k          dist  linear ratio
-    0    2.6511e+00    1.2292e-01
-    1    3.2588e-01    2.9708e-01
-    2    9.6814e-02    3.8383e-01
-    3    3.7160e-02    4.1504e-01
-    4    1.5423e-02    4.2771e-01
-    5    6.5966e-03    4.3308e-01
-    6    2.8569e-03    4.3540e-01
-    7    1.2439e-03    4.3641e-01
-    8    5.4284e-04    4.3685e-01
-    9    2.3714e-04    4.3704e-01
-   10    1.0364e-04    4.3712e-01
-   11    4.5303e-05    4.3716e-01
-   12    1.9804e-05    4.3717e-01
-   13    8.6580e-06    4.3718e-01
-   14    3.7851e-06    4.3718e-01
-   15    1.6548e-06    4.3719e-01
-   16    7.2345e-07    4.3719e-01
-   17    3.1628e-07    4.3719e-01
-   18    1.3827e-07    4.3719e-01
-   19    6.0451e-08    4.3719e-01
-   20    2.6429e-08    4.3719e-01
-   21    1.1554e-08    4.3719e-01
-   22    5.0513e-09    4.3719e-01
-   23    2.2084e-09    4.3719e-01
-   24    9.6547e-10    4.3719e-01
-   25    4.2209e-10           ---
-DR
-    k          dist  linear ratio
-    0    2.6511e+00    3.7261e-01
-    1    9.8785e-01    5.7828e-01
-    2    5.7126e-01    5.9581e-01
-    3    3.4036e-01    4.1530e-01
-    4    1.4135e-01    0.0000e+00
-    5    0.0000e+00           ---
-  limit zbar = (2.016641, 0.399679), |z^6 - zbar| = 2.2e-16, kappa_X = 1.073503, kappa_Y = 0.215001
-  [PASS] (A) limit is the upper boundary crossing, (2.017, 0.400) to 3 decimals
+    k      dist(z^k)    d_{k+1}/d_k  d_{k+1}/d_k^2
+    0     2.6511e+00     6.5474e-03       0.002470
+    1     1.7358e-02     1.7364e-03       0.100037
+    2     3.0141e-05     2.8493e-06       0.094531
+    3     8.5882e-11     8.0906e-12       0.094206
+    4     6.9483e-22     6.5457e-23       0.094205
+    5     4.5482e-44     4.2846e-45       0.094205
+    6     1.9487e-88
+    7    3.7292e-154
+  limit = (2.016641, 0.399679), kappa_X = 1.073503, kappa_Y = 0.215001
+  cos(angle between outward normals) = -0.661201, cos(theta/2) = 0.411582, min ratio on circle 1e-30 = 0.411646
+  bound C = max(kX/2, 2kY/3)/omega = 1.3041;  C0 = max(kX,kY)/(2 omega) = 1.3041;  z_C in Y at some step: false
+  [PASS] (A) iterates converge to the upper crossing (2.017, 0.400)
+         (numeric, BigFloat 512 bits)
+  [PASS] (A) kappa_X = 1.074, kappa_Y = 0.215 at the limit (3 decimals)
+         (numeric, BigFloat 512 bits)
+  [PASS] (A) omega: cos(theta/2) = 0.4116 and the minimum on a circle of radius 1e-30 is within 1e-4 of it
+         (numeric, BigFloat 512 bits, 7200 directions)
+  [PASS] (A) quadratic ratios: q_2 = 0.0945, q_3 = q_4 = q_5 = 0.0942 (4 decimals), |q_5 - q_4| < 1e-6
+         (numeric, BigFloat 512 bits)  q_1..q_5 = 0.100037, 0.094531, 0.094206, 0.094205, 0.094205
+  [PASS] (A) z_C^k never lies in Y along the trajectory (improved constant C0 applies)
+         (numeric, BigFloat 512 bits)
+  [PASS] (A) observed ratio is below C0
+         (numeric, BigFloat 512 bits)  C0 = 1.3041
+  cCRM  projections to 1e-10: 12   (final dist 8.59e-11)
+  MAP   projections to 1e-10: 54   (final dist 8.07e-11)
+  DR    projections to 1e-10: 5   (final dist 0.00e+00)
+  [PASS] (A) cCRM reaches 1e-10 after 12 projections (3 iterations)
          (numeric, Float64)
-  [PASS] (A) curvatures at the limit: kappa_X = 1.074, kappa_Y = 0.215 to 3 decimals
+  [PASS] (A) the DR shadow lies in X ∩ Y after 5 projections
          (numeric, Float64)
-  [PASS] (A) Table: dist(z^k, X∩Y) = 2.65, 1.74e-2, 3.01e-5, 8.59e-11 for k = 0..3 (3 sig. digits)
+  [PASS] (A) MAP needs 54 projections
          (numeric, Float64)
-  [PASS] (A) Table: linear ratios 6.55e-3, 1.74e-3, 2.85e-6 for k = 0..2 (3 sig. digits)
-         (numeric, Float64)
-  [PASS] (A) Table: quadratic ratios 0.0025, 0.1000, 0.0945 for k = 0..2 (4 decimals)
-         (numeric, Float64)
-  [PASS] (A) quadratic ratio 0.0945 is below (1/2) max(kappa_X, kappa_Y) = 0.537 (uses omega <= 1)
-         (numeric, Float64)
-  [PASS] (A) cCRM is below 1e-10 after three steps
-         (numeric, Float64)
-  [PASS] (A) MAP is still above 1e-10 after 25 steps
-         (numeric, Float64)  dist(z^25) = 4.22e-10
-  DR first reaches 1e-10 at k = 5 (last value 0.0e+00)
+  (A) random starts in [-3,6] x [-4,4] outside X ∩ Y  (1000 starting points)
+    method    median       90%       max     fails  median time
+    cCRM          12        12        12         0        4.1 µs
+    MAP           52        54        54         0       13.2 µs
+    DR             3         7         7         0        2.4 µs
 
 ========================================================================
 (B) Fixed-trace spectral feasibility in S^8
 ========================================================================
-cCRM
-    k          dist  linear ratio    quad ratio
-    0    1.1924e+01    1.5933e-04        0.0000
-    1    1.8998e-03    3.1460e-04        0.1656
-    2    5.9768e-07    1.1346e-07        0.1898
-    3    6.7812e-14    1.7624e-02           ---
-    4    1.1951e-15           ---           ---
-MAP
-    k          dist  linear ratio
-    0    1.1924e+01    6.3457e-03
-    1    7.5664e-02    3.6765e-02
-    2    2.7818e-03    5.9798e-02
-    3    1.6635e-04    6.0676e-02
-    4    1.0093e-05    6.0728e-02
-    5    6.1295e-07    6.0732e-02
-    6    3.7225e-08    6.0732e-02
-    7    2.2608e-09    6.0732e-02
-    8    1.3730e-10    6.0733e-02
-    9    8.3386e-12    6.1376e-02
-   10    5.1179e-13    6.0651e-02
-   11    3.1041e-14    7.8977e-02
-   12    2.4515e-15           ---
-DR
-    k          dist  linear ratio
-    0    1.1924e+01    8.7220e-01
-    1    1.0400e+01    8.6998e-01
-    2    9.0477e+00    8.6754e-01
-    3    7.8492e+00    8.6077e-01
-    4    6.7563e+00    8.5655e-01
-    5    5.7871e+00    8.4967e-01
-    6    4.9172e+00    8.4576e-01
-    7    4.1587e+00    8.4448e-01
-    8    3.5120e+00    8.3961e-01
-    9    2.9487e+00    8.3662e-01
-   10    2.4669e+00    8.3382e-01
-   11    2.0570e+00    8.2519e-01
-   12    1.6974e+00    8.0089e-01
-   13    1.3594e+00    7.5943e-01
-   14    1.0324e+00    6.9251e-01
-   15    7.1493e-01    5.6632e-01
-   16    4.0488e-01    2.4890e-01
-   17    1.0077e-01    4.5974e-14
-   18    4.6330e-15           ---
-  [PASS] (B) starting distance is 11.9 (3 sig. digits)
-         (numeric, Float64)  dist(z^0) = 11.9237
-  [PASS] (B) quadratic ratio rounds to 0.17 at k = 1
-         (numeric, Float64)  ratio = 0.1656
-  [PASS] (B) cCRM is below 1e-13 after three steps
-         (numeric, Float64)  dist(z^3) = 6.78e-14
-  [PASS] (B) MAP first drops below 1e-10 at k = 9
-         (numeric, Float64)
-  [PASS] (B) DR needs more steps than MAP to reach 1e-10
-         (numeric, Float64)  DR reaches 1e-10 at k = 18
+    k      dist(z^k)    d_{k+1}/d_k  d_{k+1}/d_k^2
+    0     1.1924e+01     1.5933e-04       0.000013
+    1     1.8998e-03     3.1460e-04       0.165598
+    2     5.9768e-07     1.1364e-07       0.190143
+    3     6.7923e-14     3.3462e-15       0.049264
+    4     2.2728e-28     1.1196e-29       0.049262
+    5     2.5447e-57     1.2536e-58       0.049262
+    6    3.1901e-115
+    7    6.5381e-154
+  limit: top eigenvalues 0.350000, 0.350000 (a = 0.35), ||S - C||_F = 0.400000 (r = 0.40)
+  kappa_X = 4408356.4809, kappa_Y = 2.5000
+  [PASS] (B) starting distance 11.92 (4 significant digits)
+         (numeric, BigFloat 512 bits)
+  [PASS] (B) at the limit lambda_max = a is simple (gap 2.4e-7) and the ball constraint is active
+         (numeric, BigFloat 512 bits)  gap lambda_1 - lambda_2 = 2.4250e-07
+  [PASS] (B) quadratic ratios settle: |q_k - q_{k-1}| < 1e-6 for the last two available k
+         (numeric, BigFloat 512 bits)  q = 0.000013, 0.165598, 0.190143, 0.049264, 0.049262, 0.049262
+  cCRM  projections to 1e-10: 12   (final dist 6.81e-14)
+  MAP   projections to 1e-10: 18   (final dist 8.34e-12)
+  DR    projections to 1e-10: 23   (final dist 9.74e-16)
+  (B) random starts P_L(G + G'), G with N(0,1) entries  (100 starting points)
+    method    median       90%       max     fails  median time
+    cCRM          12        12        12         0       56.2 µs
+    MAP           16        18        18         0       66.6 µs
+    DR            21        25        29         0      103.5 µs
 
-wrote results/history_{ellipsoid,spectral}.csv and figures/convergence_{ellipsoid,spectral}.svg
+========================================================================
+(C) SDP feasibility: PSD cone of S^6 and {<A_i,S> = <A_i,I>, i = 1..4}
+========================================================================
+    k      dist(z^k)    d_{k+1}/d_k  d_{k+1}/d_k^2
+    0     4.6559e+00     4.9788e-03       0.001069
+    1     2.3181e-02     5.5162e-05       0.002380
+    2     1.2787e-06     3.0569e-09       0.002391
+    3     3.9089e-15     9.3448e-18       0.002391
+    4     3.6528e-32     8.7325e-35       0.002391
+    5     3.1898e-66     7.6257e-69       0.002391
+    6    2.4325e-134
+    7    9.8365e-153
+  limit eigenvalues: -0.0000, 0.0644, 0.9773, 1.6690, 2.6484, 4.7703
+  kappa_X = 1/lambda_2 = 15.5172
+  [PASS] (C) the limit has rank n - 1 = 5 (smallest eigenvalue 0, second one positive)
+         (numeric, BigFloat 512 bits)  lambda_2 = 0.0644
+  [PASS] (C) iterates z^k, k >= 1, lie in the affine subspace Y (Lemma 4.1)
+         (numeric, BigFloat 512 bits)
+  [PASS] (C) quadratic ratios settle: |q_k - q_{k-1}| < 1e-6 for the last two available k
+         (numeric, BigFloat 512 bits)  q = 0.001069, 0.002380, 0.002391, 0.002391, 0.002391, 0.002391
+  cCRM  projections to 1e-10: 12   (final dist 7.09e-15)
+  MAP   projections to 1e-10: 48   (final dist 4.33e-11)
+  DR    projections to 1e-10: 11   (final dist 6.53e-15)
+  (C) random starts G + G', G with N(0,1) entries  (100 starting points)
+    method    median       90%       max     fails  median time
+    cCRM          12        16        20         0       43.9 µs
+    MAP           46       100       164         0      157.5 µs
+    DR            11        15        15         0       38.5 µs
+
+wrote results/*.csv and figures/convergence_{ellipses,spectral,sdp}.svg
 ------------------------------------------------------------------------
-13 checks: 13 PASS, 0 FAIL
+15 checks: 15 PASS, 0 FAIL
