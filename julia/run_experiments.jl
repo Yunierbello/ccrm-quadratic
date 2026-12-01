@@ -334,9 +334,9 @@ function main()
     @printf("  limit = (%.6f, %.6f), kappa_X = %.6f, kappa_Y = %.6f\n", zbar[1], zbar[2], κX, κY)
     @printf("  cos(angle between outward normals) = %.6f, cos(theta/2) = %.6f, min ratio on circle 1e-30 = %.6f\n",
             cosθ, ωwedge, mω)
-    C = max(κX / 2, 2κY / 3) / ωwedge; C0 = max(κX, κY) / (2ωwedge)
-    @printf("  bound C = max(kX/2, 2kY/3)/omega = %.4f;  C0 = max(kX,kY)/(2 omega) = %.4f;  z_C in Y at some step: %s\n",
-            C, C0, any(inY))
+    C = max(κX, κY) / (2ωwedge)
+    @printf("  constant of Theorem 3.1: C = max(kX,kY)/(2 omega) = %.4f;  z_C in Y at some step: %s\n",
+            C, any(inY))
     q = [ds[k+2] / ds[k+1]^2 for k in 0:length(ds)-2 if ds[k+2] > 1e-140]
     check("(A) iterates converge to the upper crossing (2.017, 0.400)",
           norm(zs[end] .- zbar) < BigFloat(10)^-100 && agrees_dec(zbar[1], 2.017) && agrees_dec(zbar[2], 0.400); kind = KB)
@@ -348,10 +348,10 @@ function main()
           agrees_dec(q[3], 0.0945; digits = 4) && all(agrees_dec(q[k+1], 0.0942; digits = 4) for k in 3:5) &&
           abs(q[6] - q[5]) < 1e-6; kind = KB,
           detail = "q_1..q_5 = " * join([@sprintf("%.6f", Float64(q[k+1])) for k in 1:5], ", "))
-    check("(A) z_C^k never lies in Y along the trajectory (improved constant C0 applies)", !any(inY); kind = KB)
-    check("(A) observed ratio is below C0", maximum(q[3:end]) < C0; kind = KB,
-          detail = @sprintf("C0 = %.4f", Float64(C0)))
-    summary["A"] = (ds = Float64.(ds), κX = κX, κY = κY, ω = mω, C = C, C0 = C0)
+    check("(A) z_C^k never lies in Y along the trajectory (consistent with Lemma 2.8(b))", !any(inY); kind = KB)
+    check("(A) observed ratio is below C = 1.304", maximum(q[3:end]) < C && agrees_dec(C, 1.304; digits = 3); kind = KB,
+          detail = @sprintf("C = %.4f", Float64(C)))
+    summary["A"] = (ds = Float64.(ds), κX = κX, κY = κY, ω = mω, C = C)
 
     Ef = ellipses(Float64)
     hA = compare_methods(Ef)
