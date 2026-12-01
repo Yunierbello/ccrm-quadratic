@@ -23,6 +23,7 @@
 #  (10) Example 5.2 with beta > 0: Q-quadratic rate for the line (Theorem 4.1).
 #  (12) Example 4.2 (second-order cone: Hessian, curvature, a cCRM run with exact
 #       distances) and Example 4.3(i) (relative curvature for the fixed trace).
+#  (13) Problem B of Section 6: z_C^k stays outside X ∪ Y, so the constant C0 applies.
 #  (11) Concluding remarks: two ellipses in different planes of R^3.
 #
 # Run:  julia julia/verify_numerics.jl      (about two minutes)
@@ -526,6 +527,30 @@ function conic_spectral()
           detail = @sprintf("max %.10f, κ_X/2 = %.10f", Float64(mx), Float64(κft / 2)))
 end
 
+# ======================================================================
+# (13) Problem B of Section 6: z_C^k ∉ Y along the trajectory, so the constant
+#      C0 = max(κ_X, κ_Y)/(2ω) of Theorem 3.1 applies (no Case 2 steps)
+# ======================================================================
+function problemB_zc()
+    println("\n(13) Problem B (Section 6): the centralized points z_C^k stay outside Y")
+    root = normpath(joinpath(@__DIR__, ".."))
+    rows = [parse.(Float64, split(l)) for l in eachline(joinpath(root, "data", "spectral_instance.txt"))
+            if !isempty(strip(l)) && !startswith(l, "#")]
+    M = permutedims(reduce(hcat, rows)); Shat = BF.(M[1:8, :]); Z0 = BF.(M[9:16, :])
+    C = proj_trace(Shat)
+    PX(S) = proj_lambdamax_trace(S, BF(0.35))
+    PY(S) = proj_ball_trace(S, C, BF(0.4))
+    z = Z0; ok = true; dmin = BF(Inf)
+    for k in 0:6
+        x = PX(z); w = PY(x); p = PX(w); zc = (w .+ p) ./ 2
+        dY = norm(zc .- PY(zc)); dX = norm(zc .- p)
+        @printf("   k = %d: dist(z_C, Y) = %.3e, dist(z_C, X) = %.3e\n", k, Float64(dY), Float64(dX))
+        ok &= dY > BF(10)^-140 && dX > BF(10)^-140
+        z = ccrm_step(z, PX, PY)
+    end
+    check("Problem B: z_C^k ∉ X ∪ Y for k = 0..6 (Case 3 of Theorem 3.1 at every step)", ok; kind = KIND)
+end
+
 function main()
     discs()
     structural()
@@ -537,6 +562,7 @@ function main()
     epigraph_beta_pos()
     different_planes()
     conic_spectral()
+    problemB_zc()
     summary_and_exit()
 end
 
