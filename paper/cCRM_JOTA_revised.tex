@@ -63,11 +63,13 @@ point in the intersection of two closed convex sets $X$ and $Y$ of a
 Euclidean space. When $X\cap Y$ has nonempty interior and the
 boundaries of $X$ and $Y$ are differentiable manifolds near the limit
 point, cCRM is known to converge superlinearly. We prove that if the
-two boundaries are twice continuously differentiable near the limit,
-then the distance from the iterates to $X\cap Y$ converges to zero
-Q-quadratically, with an asymptotic constant bounded by the largest
-principal curvatures of the boundaries at the limit divided by the
-modulus of the local error bound. We also prove the quadratic rate
+two boundaries are twice continuously differentiable near the limit and
+a local error bound holds there, which is the case when $X\cap Y$ has
+nonempty interior, then the distance from the iterates to $X\cap Y$
+converges to zero Q-quadratically with asymptotic constant at most
+$\max\{\kappa_X,\kappa_Y\}/(2\omega)$, where $\kappa_X$ and $\kappa_Y$
+are the largest principal curvatures of the boundaries at the limit and
+$\omega$ is the modulus of the error bound. We also prove the quadratic rate
 when $Y$ is an affine subspace that meets the interior of $X$: the
 iterates then stay in $Y$ and the constant depends only on the
 curvature of $X$. In this case $X$ and $Y$ have different affine
@@ -77,7 +79,7 @@ affine subspace that contains a strictly feasible point. When $X$ and $Y$
 share their affine hull, the first result holds inside that hull by a
 routine reduction. In a two-disc example the bound exceeds the observed
 constant by a factor of $1.8$, and an epigraph example shows that the
-interiority assumption cannot be removed. Numerical experiments, with the cost
+error bound cannot be removed. Numerical experiments, with the cost
 counted in projections, illustrate the rate and compare cCRM with
 alternating projections and the Douglas--Rachford method.
 \keywords{Convex feasibility \and
@@ -132,22 +134,22 @@ z$, then $(z^k)_{k\geq 0}$ converges to $\bar z$ superlinearly.
 
 Superlinear convergence says that $\norm{z^{k+1}-\bar z}/\norm{z^k-\bar
 z}\to 0$ and gives no information on the order or on a constant. Our
-first result, Theorem~\ref{thm:main}, assumes one more derivative: if
-$\partial X$ and $\partial Y$ are of class $\mathcal C^2$ near $\bar z$,
-then $d_k\coloneqq\dist(z^k,X\cap Y)$ satisfies
+first result, Theorem~\ref{thm:main}, assumes one more derivative and
+replaces the interiority assumption by a local error bound at the limit:
+if $\partial X$ and $\partial Y$ are of class $\mathcal C^2$ near $\bar
+z$ and the modulus $\omega$ of the local error bound at $\bar z$
+(Definition~\ref{def:omega}) is positive, which holds when $X\cap Y$ has
+nonempty interior, then $d_k\coloneqq\dist(z^k,X\cap Y)$ satisfies
 $d_{k+1}\leq(C+\varepsilon)d_k^2$ for every $\varepsilon>0$ and all large
 $k$, with
 \[
-  C=\frac{1}{\omega}\max\Bigl\{\frac{\kappa_X}{2},\,\frac{2\kappa_Y}{3}\Bigr\},
+  C=\frac{\max\{\kappa_X,\kappa_Y\}}{2\omega},
 \]
 where $\kappa_X$ and $\kappa_Y$ are the largest principal curvatures of
-$\partial X$ and $\partial Y$ at $\bar z$ and $\omega$ is the modulus of
-the local error bound at $\bar z$ (Definition~\ref{def:omega}). The two
-curvatures enter with different weights because cCRM is not symmetric
-in $X$ and $Y$; along the trajectories of our examples only the first
-weight is active and $C$ improves to $\max\{\kappa_X,\kappa_Y\}/(2\omega)$.
-The proof combines three facts: the circumcenter lies on the tangent
-hyperplanes of both boundaries, a $\mathcal C^2$ boundary separates from
+$\partial X$ and $\partial Y$ at $\bar z$.
+The proof combines three facts: unless the iteration has already
+reached $X\cap Y$, the circumcenter lies on tangent hyperplanes of both
+boundaries (Lemma~\ref{lem:step}), a $\mathcal C^2$ boundary separates from
 its tangent hyperplane at a quadratic rate (Lemma~\ref{lem:curvature}),
 and a firm quasi-nonexpansiveness property of the circumcenter at
 centralized points~\cite[Lemma~2.5]{Behling:2024} bounds the length of
@@ -165,11 +167,11 @@ This covers the cone of positive semidefinite matrices and an affine
 subspace containing a positive definite matrix, at limit points of
 corank one (Example~\ref{ex:psd}), and a second-order cone constraint at
 limit points that are not mapped to the apex (Example~\ref{ex:soc}).
-The first case is the setting of the conjecture
-in~\cite{Arefidamghani:2021} that CRM converges superlinearly whenever
-the affine subspace meets the interior of the convex set;
-Theorem~\ref{thm:affine} gives a quadratic rate for cCRM under the
-additional $\mathcal C^2$ assumption.
+Theorem~\ref{thm:affine} is set in the framework of the conjecture
+of~\cite[Sect.~4]{Arefidamghani:2021} that CRM converges superlinearly
+whenever the affine subspace meets the interior of the convex set; for
+cCRM it gives a quadratic rate under the additional $\mathcal C^2$
+assumption.
 
 When $X$ and $Y$ are contained in a proper affine subspace $L$, the set
 $X\cap Y$ has empty interior in $\re^n$ and Theorem~\ref{thm:orig}
@@ -195,8 +197,8 @@ to a common affine hull. Section~\ref{sec:affine} treats an affine $Y$ and
 the conic and spectral examples. Section~\ref{sec:examples} discusses two
 planar examples: two discs, for
 which the constant of Theorem~\ref{thm:main} is compared with the
-observed one, and an epigraph and a line, for which the interiority
-assumption fails and the rate is linear. Section~\ref{sec:numerics}
+observed one, and an epigraph and a line, for which the error bound
+fails and the rate is linear. Section~\ref{sec:numerics}
 reports numerical experiments in which the cost is counted in
 projections, and Section~\ref{sec:conc} closes with open questions.
 
@@ -251,7 +253,7 @@ $\dist(y,C)=\norm{y-p}=(1-t)\norm{w-p}$.\qed
 
 \subsection{Fej\'er Monotonicity and Rates}
 
-Like MAP and DR, cCRM never moves away from a point of $X\cap Y$. We use
+Like MAP, cCRM never moves away from a point of $X\cap Y$. We use
 this property to compare the distance of an iterate to the limit with its
 distance to $X\cap Y$, and then define the rates we prove.
 
@@ -334,8 +336,8 @@ Let $X,Y\subset\re^n$ be closed convex sets and $\bar z\in X\cap Y$.
 \begin{proof}
 Only the case $\bar z\notin\inte(X\cap Y)$ needs proof. In both parts the
 idea is the same: move from $z$ (in part~(b), from its projection onto
-$Y$) toward a point $x_0$ surrounded by a ball contained in $X$, just far
-enough to land in both sets. The length of this move is proportional to
+$Y$) toward a point $x_0$ surrounded by a ball contained in $X\cap Y$
+(in part~(b), in $X$), just far enough to land in both sets. The length of this move is proportional to
 the distances of $z$ to $X$ and to $Y$. Let $z\notin X\cap Y$ and $m\coloneqq\max\{\dist(z,X),
 \dist(z,Y)\}$, so that $m>0$.
 
@@ -500,7 +502,8 @@ with $\scal{\nabla g(p)}{w-p}\leq 0$.
 Here is the idea. If $w$ lies on the tangent hyperplane at $p$, a
 second-order Taylor expansion gives, approximately,
 $g(w)\leq\tfrac12\kappa\norm{\nabla g(\bar z)}\norm{w-p}^2$; moving from
-$w$ in the direction $-\nu(p)$ decreases $g$ at a rate close to
+$w$ along the inner unit normal $-\nu(p)\coloneqq-\nabla g(p)/\norm{\nabla
+g(p)}$ decreases $g$ at a rate close to
 $\norm{\nabla g(\bar z)}$; so a step of length about
 $\tfrac{\kappa}{2}\norm{w-p}^2$ brings $w$ back into $C$. The work lies
 in making the error terms uniform in $p$, and for this reason all
@@ -521,7 +524,7 @@ For $\delta\in(0,\rho]$ let
      y,y'\in B(\bar z,4\delta)\}.\notag
 \end{align}
 Since $\nabla g$ and $\nabla^2g$ are uniformly continuous on $\bar B$,
-these quantities tend to $0$ as $\delta\downarrow 0$; moreover
+these quantities tend to $0$ as $\delta\downarrow 0$, and
 $\theta_1(\delta)\leq 2M$ and $\theta_2(\delta)\leq 2$. Let
 $\varepsilon_1(\delta)\coloneqq\theta_1(\delta)+4M\theta_2(\delta)$, so
 that $\varepsilon_1(\delta)\leq 10M$, and, when $\theta_3(\delta)\leq
@@ -601,9 +604,6 @@ $\norm{\nabla g(p)}\geq\norm{\nabla g(\bar z)}-\theta_3(\delta)$ and Steps
 and $F(\delta)\leq\kappa+2\eta$ gives~\cref{eq:curv_est}.\qed
 \end{proof}
 
-Balls show that the constant in Lemma~\ref{lem:curvature} is the right
-one.
-
 \begin{remark}\label{rem:halffactor}
 The factor $\tfrac12$ in~\cref{eq:curv_est} cannot be improved. For a
 ball of radius $r$, a boundary point $p$ and $w=p+h$ with $h$ orthogonal
@@ -655,22 +655,20 @@ By Lemma~\ref{lem:segment}, $P_X(z_C)=p$, so $R_X(z_C)=2p-z_C$ and
 $R_Y(z_C)=2q-z_C$, and $T(z)$ is computed from the four projections
 in~\cref{eq:step}.
 
-The next lemma describes one step in this notation. Part~(b) is the case
-analysis on which the proof of Theorem~\ref{thm:main} is built, and
-part~(c) bounds the length of the circumcenter step by the current
-distance to $X\cap Y$.
+The next lemma describes one step in this notation. Part~(b) shows that,
+unless the iteration has already reached $X\cap Y$, the circumcenter lies
+on two tangent hyperplanes; this is the geometric fact behind
+Theorem~\ref{thm:main}. Part~(c) bounds the length of the circumcenter
+step by the current distance to $X\cap Y$.
 
 \begin{lemma}\label{lem:step}
 Let $X,Y\subset\re^n$ be closed convex sets with $X\cap Y\neq\emptyset$,
 let $z\in\re^n$, and use the notation~\cref{eq:step}.
 \begin{enumerate}[(a)]
-  \item For every $s\in X\cap Y$,
-    $\norm{z_C-s}^2\leq\norm{w-s}^2-\tfrac34\norm{w-p}^2$ and
-    $\norm{w-s}\leq\norm{z-s}$. In particular $\norm{z_C-s}\leq
-    \norm{z-s}$ and $\norm{w-p}^2\leq\tfrac43\dist(z,X\cap Y)^2$.
-  \item If $z_C\in X$, then $z_C\in X\cap Y$ and $T(z)=z_C$. If $z_C\in
-    Y\setminus X$, then $T(z)=p$. If $z_C\notin X\cup Y$, then $T(z)\in
-    H_X\cap H_Y$, where
+  \item For every $s\in X\cap Y$, $\norm{z_C-s}\leq\norm{w-s}\leq
+    \norm{z-s}$.
+  \item If $z_C\in X\cup Y$, then $z_C\in X\cap Y$ and $T(z)=z_C$. If
+    $z_C\notin X\cup Y$, then $T(z)\in H_X\cap H_Y$, where
     \[
       H_X\coloneqq\{y:\ \scal{z_C-p}{y-p}=0\},\qquad
       H_Y\coloneqq\{y:\ \scal{z_C-q}{y-q}=0\}.
@@ -680,25 +678,26 @@ let $z\in\re^n$, and use the notation~\cref{eq:step}.
 \end{lemma}
 
 \begin{proof}
-(a) Let $s\in X\cap Y$. The identity $\norm{\tfrac12(\alpha+\beta)}^2=
-\tfrac12\norm{\alpha}^2+\tfrac12\norm{\beta}^2-\tfrac14\norm{\alpha-
-\beta}^2$ with $\alpha=w-s$ and $\beta=p-s$, followed by~\cref{eq:firm}
-for $C=X$, gives
-\[
-  \norm{z_C-s}^2=\tfrac12\norm{w-s}^2+\tfrac12\norm{p-s}^2
-  -\tfrac14\norm{w-p}^2\leq\norm{w-s}^2-\tfrac34\norm{w-p}^2.
-\]
-Since $s=P_X(s)=P_Y(s)$ and projections are nonexpansive,
-$\norm{w-s}\leq\norm{x-s}\leq\norm{z-s}$. The last two claims follow by
-taking $s\coloneqq P_{X\cap Y}(z)$.
+(a) Since $s=P_X(s)=P_Y(s)$ and projections are nonexpansive,
+\begin{align}
+  \norm{p-s}\leq\norm{w-s}\leq\norm{x-s}\leq\norm{z-s},\notag
+\end{align}
+and therefore
+$\norm{z_C-s}\leq\tfrac12\norm{w-s}+\tfrac12\norm{p-s}\leq\norm{w-s}$.
 
-(b) If $w\notin X$, then $z_C=w+\tfrac12(p-w)\notin X$ by
-Lemma~\ref{lem:segment}. Hence $z_C\in X$ forces $w\in X$, so $p=w$ and
-$z_C=w\in X\cap Y$; then $R_X(z_C)=R_Y(z_C)=z_C$ and $T(z)=z_C$. If
-$z_C\in Y\setminus X$, then $R_Y(z_C)=z_C\neq 2p-z_C=R_X(z_C)$, and the
-only point of the line through $z_C$ and $2p-z_C$ equidistant from both
-is their midpoint $p$. If $z_C\notin X\cup Y$, then $T(z)$ is
-equidistant from $z_C$ and $2p-z_C$; the set of such points is the
+(b) Suppose first that $z_C\in X$. If $w\notin X$, then
+$z_C=w+\tfrac12(p-w)\notin X$ by Lemma~\ref{lem:segment}; hence $w\in X$,
+so $p=w$ and $z_C=w\in X\cap Y$. Suppose next that $z_C\in Y$, and set
+$a\coloneqq x-w$ and $e\coloneqq p-w$. Since $w=P_Y(x)$ and $z_C\in Y$,
+the projection theorem gives $\scal{a}{z_C-w}\leq 0$, that is,
+$\scal{a}{e}\leq 0$. Since $p=P_X(w)$ and $x\in X$, it also gives
+$\scal{w-p}{x-p}\leq 0$, that is, $\norm{e}^2\leq\scal{e}{a}$. Hence
+$e=0$, and again $p=w\in X$ and $z_C=w\in X\cap Y$. (Both cases also
+follow from Lemma~\ref{lem:background}(a), since a strictly centralized
+point lies outside $X\cup Y$.) In both cases
+$R_X(z_C)=R_Y(z_C)=z_C$ and $T(z)=z_C$. If $z_C\notin X\cup Y$, then
+$T(z)$, which exists by Lemma~\ref{lem:background}(b), is equidistant
+from $z_C$ and $R_X(z_C)=2p-z_C$; the set of such points is the
 hyperplane through the midpoint $p$ orthogonal to $z_C-p$, that is,
 $H_X$. In the same way, $T(z)\in H_Y$.
 
@@ -710,9 +709,9 @@ $\norm{T(z)-z_C}^2\leq\norm{z_C-s}^2-\norm{T(z)-s}^2\leq\norm{z_C-s}^2
 
 \section{Q-Quadratic Convergence}\label{sec:main}
 
-We can now prove the main result. In the typical case the argument is
-short: the circumcenter $T(z^k)$
-lies on the tangent hyperplanes to $\partial X$ at $p^k$ and to
+We can now prove the main result. Unless the iteration has already
+reached $X\cap Y$, the circumcenter $T(z^k)$ lies on the tangent
+hyperplanes to $\partial X$ at $p^k$ and to
 $\partial Y$ at $q^k$, the points of~\cref{eq:step} computed from $z^k$,
 and both points are within $d_k$ of $T(z^k)$. By
 Lemma~\ref{lem:curvature}, $T(z^k)$ is then within $O(d_k^2)$ of each
@@ -721,22 +720,22 @@ the theorem disposes of limits that are interior points of one of the
 sets.
 
 \begin{theorem}\label{thm:main}
-Let $X,Y\subset\re^n$ be closed convex sets with $\inte(X\cap Y)\neq
-\emptyset$, let $(z^k)_{k\geq 0}$ be generated by~\cref{eq:cCRM} from
-$z^0\in\re^n$, let $\bar z\in X\cap Y$ be its limit
-(Lemma~\ref{lem:background}(c)), and let $d_k\coloneqq\dist(z^k,X\cap
-Y)$.
+Let $X,Y\subset\re^n$ be closed convex sets with $X\cap Y\neq\emptyset$,
+let $(z^k)_{k\geq 0}$ be generated by~\cref{eq:cCRM} from
+$z^0\in\re^n$, and let $d_k\coloneqq\dist(z^k,X\cap Y)$. By
+Lemma~\ref{lem:background}(c), the sequence converges to a point
+$\bar z\in X\cap Y$.
 \begin{enumerate}[(a)]
   \item If $\bar z\in\inte X\cup\inte Y$, then $z^k\in X\cap Y$ for all
     large $k$.
-  \item Suppose that $\bar z\in\partial X\cap\partial Y$ and that
+  \item Suppose that $\bar z\in\partial X\cap\partial Y$, that
     $\partial X$ and $\partial Y$ are of class $\mathcal C^2$ near $\bar
-    z$. Let $\kappa_X\coloneqq\kappa_X(\bar z)$, $\kappa_Y\coloneqq
-    \kappa_Y(\bar z)$, $\omega\coloneqq\omega(\bar z)$, which is positive
-    by Lemma~\ref{lem:EB}(a), and
+    z$, and that $\omega\coloneqq\omega(\bar z)>0$; the last condition
+    holds if $\inte(X\cap Y)\neq\emptyset$, by Lemma~\ref{lem:EB}(a). Let
+    $\kappa_X\coloneqq\kappa_X(\bar z)$, $\kappa_Y\coloneqq\kappa_Y(\bar
+    z)$ and
     \begin{equation}\label{eq:C}
-      C\coloneqq\frac{1}{\omega}\max\Bigl\{\frac{\kappa_X}{2},\,
-      \frac{2\kappa_Y}{3}\Bigr\}.
+      C\coloneqq\frac{\max\{\kappa_X,\kappa_Y\}}{2\omega}.
     \end{equation}
     Then for every $\varepsilon>0$ there is $K$ such that
     \begin{equation}\label{eq:quad_rate}
@@ -746,8 +745,6 @@ Y)$.
       \end{aligned}
       \qquad\text{for all}\ k\geq K.
     \end{equation}
-    If, moreover, $z_C^k\notin Y$ for all large $k$, then $C$ can be
-    replaced by $C_0\coloneqq\max\{\kappa_X,\kappa_Y\}/(2\omega)$.
 \end{enumerate}
 \end{theorem}
 
@@ -761,7 +758,7 @@ all the points in~\cref{eq:step} equal $z^k$, and $z^j=z^k$ for every
 $j\geq k$; so it suffices to consider $k$ with $d_k>0$.
 
 (a) Suppose that $B(\bar z,\rho)\subset X$ for some $\rho>0$, and take
-$k$ with $r_k<\rho$. Then $z^k\in X$, so $x^k=z^k$; moreover $w^k\in
+$k$ with $r_k<\rho$. Then $z^k\in X$, so $x^k=z^k$. Also $w^k\in
 B(\bar z,\rho)\subset X$, so $p^k=w^k$ and $z_C^k=w^k\in X\cap Y$. By
 Lemma~\ref{lem:step}(b), $z^{k+1}=z_C^k\in X\cap Y$. If instead
 $B(\bar z,\rho)\subset Y$ and $r_k<\rho$, then $x^k\in Y$, so
@@ -771,8 +768,8 @@ X\cap Y$.
 (b) Fix $\varepsilon>0$. Choose $\eta>0$ and $\omega'\in(0,\omega)$ such
 that
 \[
-  \frac{1}{\omega'}\Bigl(\max\Bigl\{\frac{\kappa_X}{2},\frac{2\kappa_Y}{3}
-  \Bigr\}+2\eta\Bigr)\leq C+\varepsilon .
+  \frac{1}{\omega'}\Bigl(\frac{\max\{\kappa_X,\kappa_Y\}}{2}+\eta\Bigr)
+  \leq C+\varepsilon .
 \]
 Let $g_X$ and $g_Y$ be functions as in Definition~\ref{def:C2} for $X$
 and $Y$, let $\delta>0$ be such that Lemma~\ref{lem:curvature} holds
@@ -781,26 +778,12 @@ that~\cref{eq:EB} holds with $\omega'$. Since $r_k\to 0$, there is $K$
 such that $r_k<\min\{\delta/2,\rho\}$ for all $k\geq K$. Fix $k\geq K$
 with $d_k>0$, write $z=z^k$ and use the notation~\cref{eq:step}. All the
 points involved lie in $B(\bar z,\delta/2)$, so any two of them are at
-distance less than $\delta$. By Lemma~\ref{lem:step}(b), one of three
+distance less than $\delta$. By Lemma~\ref{lem:step}(b), one of two
 cases occurs.
 
-Case 1: $z_C\in X$. Then $T(z)\in X\cap Y$ and $d_{k+1}=0$.
+Case 1: $z_C\in X\cup Y$. Then $T(z)=z_C\in X\cap Y$ and $d_{k+1}=0$.
 
-Case 2: $z_C\in Y\setminus X$. Then $T(z)=p\in X$. If $x$ were in
-$Y$, we would have $w=x\in X$ and $z_C=w\in X$; hence $x\notin Y$ and
-$w=P_Y(x)\in\partial Y$. By Lemma~\ref{lem:normal}, $\nabla g_Y(w)\in
-N_Y(w)$, and since $z_C\in Y$, $\scal{\nabla g_Y(w)}{p-w}=
-2\scal{\nabla g_Y(w)}{z_C-w}\leq 0$. Lemma~\ref{lem:curvature} with
-$C=Y$, base point $w$ and the point $p$, together with
-Lemma~\ref{lem:step}(a), gives
-\[
-  \dist(T(z),Y)\leq\Bigl(\frac{\kappa_Y}{2}+\eta\Bigr)\norm{p-w}^2
-  \leq\Bigl(\frac{2\kappa_Y}{3}+\frac{4\eta}{3}\Bigr)d_k^2 .
-\]
-Since $\dist(T(z),X)=0$ and $T(z)=z^{k+1}\in B(\bar z,\rho)$,
-\cref{eq:EB} yields $d_{k+1}\leq(C+\varepsilon)d_k^2$.
-
-Case 3: $z_C\notin X\cup Y$. Then $p=P_X(z_C)\in\partial X$ and,
+Case 2: $z_C\notin X\cup Y$. Then $p=P_X(z_C)\in\partial X$ and,
 by the projection theorem and Lemma~\ref{lem:normal}, $z_C-p$ is a
 positive multiple of $\nabla g_X(p)$; thus $H_X=\{y:\ \scal{\nabla
 g_X(p)}{y-p}=0\}$, and likewise $H_Y=\{y:\ \scal{\nabla g_Y(q)}{y-q}=
@@ -815,13 +798,9 @@ applied to $X$ at $p$ and to $Y$ at $q$, and Lemma~\ref{lem:step}(c) give
   \norm{T(z)-z_C}^2\notag\\
   &\leq\Bigl(\frac{\max\{\kappa_X,\kappa_Y\}}{2}+\eta\Bigr)d_k^2,\notag
 \end{align}
-and~\cref{eq:EB} yields $d_{k+1}\leq(C+\varepsilon)d_k^2$, since the
-maximum of $\kappa_X/2$ and $\kappa_Y/2$ is at most the maximum of
-$\kappa_X/2$ and $2\kappa_Y/3$.
+and~\cref{eq:EB} yields $d_{k+1}\leq(C+\varepsilon)d_k^2$.
 
-This proves the first inequality in~\cref{eq:quad_rate}. If $z_C^k\notin
-Y$ for all large $k$, Case 2 does not occur for large $k$ and the
-estimate of Case 3 gives the constant $C_0$. Finally, by
+This proves the first inequality in~\cref{eq:quad_rate}. Finally, by
 Lemmas~\ref{lem:background}(c) and~\ref{lem:fejer},
 $\norm{z^{k+1}-\bar z}\leq 2d_{k+1}\leq 2(C+\varepsilon)d_k^2\leq
 2(C+\varepsilon)\norm{z^k-\bar z}^2$.\qed
@@ -836,18 +815,16 @@ error-bound factor $1/\omega$ from~\cref{eq:EB}; the curvature factor
 $\kappa/2$ from Lemma~\ref{lem:curvature}, which is attained for balls
 (Remark~\ref{rem:halffactor}); and the square of the step ratio, the
 quotient of $\norm{T(z^k)-p^k}$ or $\norm{T(z^k)-q^k}$ by $d_k$, which
-is at most $1$ in Case~3 by Lemma~\ref{lem:step}(c). Example~\ref{ex:disks} shows that
-the first two factors can be attained asymptotically along a trajectory,
-while the third stays below $1$. The interiority assumption enters only
-through $\omega>0$; Theorem~\ref{thm:main} holds whenever $\omega(\bar
-z)>0$. The weight $2\kappa_Y/3$ in~\cref{eq:C} comes from Case 2 alone,
-in which the step is the projection $p$ onto $X$ and the curvature of $Y$
-is measured from the base point $w$ rather than from $q$.
+is at most $1$ by Lemma~\ref{lem:step}(c). In Example~\ref{ex:disks}
+the first two factors come close to their bounds along a trajectory,
+while the third stays well below $1$; in Problem~B of
+Section~\ref{sec:numerics} the second and the third are both far below
+their bounds.
 \end{remark}
 
-Theorem~\ref{thm:main} requires $X\cap Y$ to have interior points. When
-both sets lie in a proper affine subspace this fails, but only for a
-trivial reason, as the next remark explains.
+When both sets lie in a proper affine subspace, their boundaries in
+$\re^n$ are not hypersurfaces and Theorem~\ref{thm:main} does not apply
+as stated, but only for a trivial reason, as the next remark explains.
 
 \begin{remark}\label{rem:hull}
 Suppose that $X$ and $Y$ have the same affine hull $L$, of dimension $d$,
@@ -868,8 +845,8 @@ of $L$ and maps circumcenters to circumcenters, since it preserves
 distances and affine hulls. Therefore $(\phi(z^k))_{k\geq 1}$ is the cCRM
 sequence of $\phi(X),\phi(Y)\subset\re^d$ started at $\phi(z^1)$, with
 the same distances to the intersection, and
-$\inte(\phi(X)\cap\phi(Y))=\phi(\rinte X\cap\rinte Y)\neq\emptyset$. The
-same reduction transfers Theorem~\ref{thm:orig} to this setting.
+$\inte(\phi(X)\cap\phi(Y))=\phi(\rinte X\cap\rinte Y)\neq\emptyset$, so
+the error bound holds by Lemma~\ref{lem:EB}(a). The same reduction transfers Theorem~\ref{thm:orig} to this setting.
 \end{remark}
 
 \section{Affine Constraints}\label{sec:affine}
@@ -939,8 +916,7 @@ The first assertion is Lemma~\ref{lem:affine}, and the case $\bar z\in
 \inte X$ is part (a) of the proof of Theorem~\ref{thm:main}. Suppose
 $\bar z\in\partial X$ and repeat part (b) of that proof with $\eta>0$
 and $\omega'$ chosen so that $(\kappa_X/2+\eta)/\omega'\leq C+
-\varepsilon$. In Case 2, $T(z)=p\in X$ and $T(z)\in Y$ by
-Lemma~\ref{lem:affine}, so $d_{k+1}=0$. In Case 3, $\dist(T(z),Y)=0$ by
+\varepsilon$. In Case 1, $d_{k+1}=0$. In Case 2, $\dist(T(z),Y)=0$ by
 Lemma~\ref{lem:affine}, and $\dist(T(z),X)\leq(\kappa_X/2+\eta)d_k^2$ as
 before; \cref{eq:EB} gives $d_{k+1}\leq(C+\varepsilon)d_k^2$. The bound
 for $\norm{z^{k+1}-\bar z}$ follows as in Theorem~\ref{thm:main}.\qed
@@ -1033,20 +1009,20 @@ The second-order cone is easier to handle, because its boundary is smooth
 everywhere except at the apex.
 
 \begin{example}\label{ex:soc}
-Let $\mathcal K\coloneqq\{(t,u)\in\re\times\re^p:\ \norm{u}\leq t\}$ be the
-second-order cone, let $E\in\re^{p\times n}$, $e\in\re^p$, $c\in\re^n$
-and $c_0\in\re$, and let
+Let $\mathcal K\coloneqq\{(t,u)\in\re\times\re^\ell:\ \norm{u}\leq t\}$ be
+the second-order cone, let $E\in\re^{\ell\times n}$, $f\in\re^\ell$,
+$c\in\re^n$ and $c_0\in\re$, and let
 \begin{align}
-  X&\coloneqq\{z\in\re^n:\ (\scal{c}{z}+c_0,\,Ez+e)\in\mathcal K\}
+  X&\coloneqq\{z\in\re^n:\ (\scal{c}{z}+c_0,\,Ez+f)\in\mathcal K\}
   =\{z\in\re^n:\ g(z)\leq 0\},\notag\\
-  g(z)&\coloneqq\norm{Ez+e}-\scal{c}{z}-c_0 .\notag
+  g(z)&\coloneqq\norm{Ez+f}-\scal{c}{z}-c_0 .\notag
 \end{align}
 The function $g$ is convex and finite. Let $Y$ be an affine subspace that
-contains a point $z_0$ with $\norm{Ez_0+e}<\scal{c}{z_0}+c_0$, and let
+contains a point $z_0$ with $\norm{Ez_0+f}<\scal{c}{z_0}+c_0$, and let
 $\bar z$ be the limit of cCRM, with $g(\bar z)=0$ and $\bar u\coloneqq
-E\bar z+e\neq 0$; the second condition says that $\bar z$ is not mapped
-to the apex of $\mathcal K$. On the open set on which $Ez+e\neq 0$, $g$ is
-of class $\mathcal C^\infty$, and with $u\coloneqq Ez+e$,
+E\bar z+f\neq 0$; the second condition says that $\bar z$ is not mapped
+to the apex of $\mathcal K$. On the open set on which $Ez+f\neq 0$, $g$ is
+of class $\mathcal C^\infty$, and with $u\coloneqq Ez+f$,
 \[
   \nabla g(z)=\frac{E^\top u}{\norm{u}}-c,\qquad
   \nabla^2g(z)=\frac{1}{\norm{u}}\,E^\top\Bigl(I-\frac{uu^\top}
@@ -1059,8 +1035,8 @@ orthogonal projector, so
   \kappa\leq\frac{\norm{E}^2}{\norm{\bar u}\,\norm{\nabla g(\bar z)}},
 \]
 where $\norm{E}$ is the operator norm. For
-$X=\mathcal K$ itself, that is, $n=p+1$, $z=(t,u)$, $E z+e=u$ and
-$\scal{c}{z}+c_0=t$, with $p\geq 2$, we have $\norm{\nabla g(\bar z)}=
+$X=\mathcal K$ itself, that is, $n=\ell+1$, $z=(t,u)$, $Ez+f=u$ and
+$\scal{c}{z}+c_0=t$, with $\ell\geq 2$, we have $\norm{\nabla g(\bar z)}=
 \sqrt2$, and the maximum defining $\kappa$ is attained at $v=(0,w)$ with
 $w$ a unit vector orthogonal to $\bar u$; thus $\kappa=1/(\sqrt2\,
 \norm{\bar u})$, which grows as the limit approaches the apex. The same
@@ -1119,9 +1095,10 @@ $\kappa_Y=1/r_L$.
 
 (i) Fixed trace. Let $L\coloneqq\{\Sigma\in\mathbb S^n:\ \operatorname{tr}
 \Sigma=1\}$, whose direction space consists of the matrices of trace zero,
-and $g\coloneqq\lambda_n-a$, which is convex because $\lambda_n(\Sigma)=
-\max_{\norm{u}=1}u^\top\Sigma u$. Suppose $\lambda_n(\bar\Sigma)=a$ is a
-simple eigenvalue, with $\mu_1\coloneqq a>\mu_2\geq\dots\geq\mu_n$ the
+and $g\coloneqq\lambda_{\max}-a$, with $\lambda_{\max}$ the largest
+eigenvalue. Since $\lambda_{\max}(\Sigma)=\max_{\norm{u}=1}u^\top\Sigma u$
+is a maximum of linear functions of $\Sigma$, $g$ is convex. Suppose $\lambda_{\max}(\bar\Sigma)=a$ is a simple eigenvalue,
+with $\mu_1\coloneqq a>\mu_2\geq\dots\geq\mu_n$ the
 eigenvalues of $\bar\Sigma$ in decreasing order and $u_1,\dots,u_n$
 orthonormal eigenvectors. As in Example~\ref{ex:psd}, $g$ is of class
 $\mathcal C^\infty$ near $\bar\Sigma$, $\nabla g(\bar\Sigma)=u_1u_1^\top$,
@@ -1147,7 +1124,7 @@ as a consequence of the Slater condition, not as an extra assumption.
 By~\cref{eq:hess_eig} and the argument of Example~\ref{ex:psd},
 $\kappa_X\leq 1/(\lambda_2\norm{P_V(u_1u_1^\top)})$. In this formulation
 $P_X$ is the projection onto the intersection of the cone with $L$, which
-has no closed form.
+is not available in closed form in general.
 \end{example}
 
 \section{Two Planar Examples}\label{sec:examples}
@@ -1155,8 +1132,7 @@ has no closed form.
 We close the theoretical part with two examples in the plane. For two
 discs everything can be computed, and we compare the constant of
 Theorem~\ref{thm:main} with the observed one. For an epigraph and a line
-we show that without the interiority assumptions the rate drops to
-linear.
+we show that without the error bound the rate drops to linear.
 
 \begin{example}\label{ex:disks}
 Let $X$ and $Y$ be the closed discs of radius $2$ centered at $(0,0)$ and
@@ -1200,10 +1176,8 @@ $\dist(z,X)=\dist(z,Y)=\sqrt{4+t+t^2}-2=t/4+O(t^2)$. Therefore
 $\omega\leq\tfrac14$. Numerically the infimum is attained along this
 ray: the minimum of the quotient in~\cref{eq:omega} over $7200$ points of
 the circle of radius $10^{-40}$ about $\bar z_+$ is $0.25$ to fourteen
-digits. With $\omega=\tfrac14$, \cref{eq:C} gives $C=\tfrac43$. Along this
-trajectory $z_C^k\notin Y$ for every $k$, so the constant
-$C_0=\kappa/(2\omega)=1$ applies; the observed constant $0.555$ is
-smaller by a factor of $1.8$.
+digits. With $\omega=\tfrac14$, \cref{eq:C} gives $C=\kappa/(2\omega)=1$,
+and the observed constant $0.555$ is smaller by a factor of $1.8$.
 
 The three factors of Remark~\ref{rem:constant} explain this value. For
 $k=3,4,5$ the larger of $\dist(z^{k+1},X)$ and $\dist(z^{k+1},Y)$ is the
@@ -1214,16 +1188,17 @@ second one, and to the digits shown
   \frac{\norm{z^{k+1}-q^k}}{d_k}=0.748,
 \]
 and $3.965\times\tfrac14\times 0.748^2=0.555$. The error-bound factor is
-close to $1/\omega=4$ and the curvature factor is attained, so the
-difference between $0.555$ and $C_0=1$ comes from the inequality
-$\norm{z^{k+1}-q^k}\leq d_k$ alone; along this trajectory
+close to $1/\omega=4$ and the curvature factor is attained to the digits
+shown, so the difference between $0.555$ and $C=1$ comes almost entirely
+from the inequality $\norm{z^{k+1}-q^k}\leq d_k$; along this trajectory
 $\norm{z^{k+1}-z_C^k}=0.770\,d_k$ and $\norm{z^{k+1}-q^k}=0.748\,d_k$.
 \end{example}
 
 The next example extends Example~4.12 of~\cite{Arefidamghani:2021}, which
 compares MAP and CRM for an epigraph and the horizontal axis. It shows
-that the interiority assumptions of Theorems~\ref{thm:main}
-and~\ref{thm:affine} cannot be removed.
+that the error bound in Theorem~\ref{thm:main} and the assumption
+$Y\cap\inte X\neq\emptyset$ in Theorem~\ref{thm:affine} cannot be
+removed.
 
 \begin{example}\label{ex:epi}
 Let $\alpha>1$, $\beta\geq 0$, $X\coloneqq\{(x,y)\in\re^2:\ y\geq
@@ -1249,13 +1224,23 @@ Theorems~\ref{thm:main} and~\ref{thm:affine} give Q-quadratic convergence
 for every $\alpha>1$. With $\beta=10^{-2}$ and $z^0=(0.3,0)$ the limit is
 $(\beta^{1/\alpha},0)$, and the quotient $\norm{z^{k+1}-\bar
 z}/\norm{z^k-\bar z}^2$ stabilizes at $3.62$, $4.27$ and $4.30$ for
-$\alpha=1.5$, $2$ and $3$.
+$\alpha=1.5$, $2$ and $3$. Here $\norm{z^k-\bar z}=\dist(z^k,X\cap Y')$,
+because $X\cap Y'$ is the segment between $(\pm\beta^{1/\alpha},0)$. For
+comparison, the constant $\kappa_X/(2\omega)$ of Theorem~\ref{thm:affine}
+for $X$ and $Y'$, with the curvature of the graph of
+$\lvert x\rvert^\alpha-\beta$ at $\bar z$ and with $\omega$ estimated as in
+Example~\ref{ex:disks} on a circle of radius $10^{-30}$, is $9.63$, $9.56$
+and $9.05$.
 
 The case $\beta=0$. Now $X\cap Y=X\cap Y'=\{(0,0)\}$, so
-$\inte(X\cap Y)=\emptyset$ and $Y'\cap\inte X=\emptyset$. For this pair
+$\inte(X\cap Y)=\emptyset$ and $Y'\cap\inte X=\emptyset$, and the error
+bound fails: for $z=(x,0)$ with $x>0$, $\dist(z,Y)=0$ and
+$\dist(z,X)\leq\norm{z-(x,x^\alpha)}=x^\alpha$, while $\dist(z,X\cap
+Y)=x$, so $\omega(0,0)=0$. For this pair
 MAP converges sublinearly~\cite[Corollary~4.4]{Arefidamghani:2021}, and
 CRM started on $Y'$ converges linearly with asymptotic constant
-$1-1/\alpha$~\cite[Corollary~4.7]{Arefidamghani:2021}. We show that cCRM
+$1-1/\alpha$~\cite[Corollary~4.7 and the remark after
+Proposition~4.8]{Arefidamghani:2021}. We show that cCRM
 converges linearly with the same constant.
 
 Let $z=(x,0)$ with $x>0$ and use~\cref{eq:step}. We first describe
@@ -1384,10 +1369,10 @@ the argument of Example~\ref{ex:disks} gives
 $\omega\leq\cos(\theta/2)=0.4116$, where $\theta$ is the angle between
 the normals, and the minimum of the quotient in~\cref{eq:omega} on a
 circle of radius $10^{-30}$ about $\bar z$ agrees with this value to
-four digits. Along the trajectory $z_C^k\notin Y$, so $C_0=\kappa_X/
-(2\omega)=1.304$. In Table~\ref{tab:ellipses}, to six digits,
+four digits. Since $\kappa_X>\kappa_Y$, \cref{eq:C} gives
+$C=\kappa_X/(2\omega)=1.304$. In Table~\ref{tab:ellipses}, to six digits,
 $d_{k+1}/d_k^2$ is $0.094206$, $0.094205$ and $0.094205$ for $k=3,4,5$,
-well below $C_0$.
+well below $C$.
 
 \begin{table}[ht]
 \caption{cCRM for Problem A from $z^0=(1.5,3)$, in $512$-bit
@@ -1411,7 +1396,7 @@ $5$ & $4.55\times10^{-44}$ & $4.28\times10^{-45}$ & $0.0942$ \\
 
 \paragraph{Problem B (fixed-trace spectral problem, Example~\ref{ex:hull}(i)).}
 Let $n=8$, $L\coloneqq\{\Sigma\in\mathbb S^8:\ \operatorname{tr}\Sigma=1\}$,
-$X\coloneqq\{\Sigma\in L:\ \lambda_8(\Sigma)\leq 0.35\}$ and
+$X\coloneqq\{\Sigma\in L:\ \lambda_{\max}(\Sigma)\leq 0.35\}$ and
 $Y\coloneqq\{\Sigma\in L:\ \norm{\Sigma-\hat\Sigma}\leq 0.4\}$, with
 $\hat\Sigma\in L$ and $z^0$ stored in the repository; $X\cap Y$ contains
 a point at which both inequalities are strict. We compute $P_X(\Sigma)$
@@ -1425,11 +1410,21 @@ active and the largest eigenvalue $0.35$ is simple, but the next one is
 smaller by only $\mu_1-\mu_2=2.43\times 10^{-7}$. Example~\ref{ex:hull}(i)
 gives $\kappa_X=1/((\mu_1-\mu_2)\sqrt{7/8})\approx 4.4\times10^6$ and
 $\kappa_Y=2.5$. Table~\ref{tab:spectral} shows that the quotient settles
-at $0.049262$, far below what this curvature allows: the iterates do not
-approach $\bar\Sigma$ along the direction of largest curvature, and the
-constant of Theorem~\ref{thm:main}, which uses the largest principal
-curvature, is very pessimistic here. The quotients $0.166$ and $0.190$
-for $k=1,2$ are not yet asymptotic.
+at $0.049262$; the quotients $0.166$ and $0.190$ for $k=1,2$ are not yet
+asymptotic. Since $\omega\leq 1$, the constant~\cref{eq:C} is at least
+$\kappa_X/2\approx 2.2\times10^6$. The factors of
+Remark~\ref{rem:constant} show where the difference comes from. For
+$k=3,4,5$, $\dist(z^{k+1},X)$ is larger than $\dist(z^{k+1},Y)$, and
+$d_{k+1}/\dist(z^{k+1},X)=1.006$. The quotient
+$2\dist(z^{k+1},X)/\norm{z^{k+1}-p^k}^2$ equals $5.39\times10^4$, about
+$1/82$ of $\kappa_X$; accordingly, the unit vector in the direction of
+$z^{k+1}-p^k$ has a component of only $0.111$ along the direction
+$(u_1u_2^\top+u_2u_1^\top)/\sqrt2$ of largest curvature, where $u_1,u_2$
+are eigenvectors of $\bar\Sigma$ for $\mu_1,\mu_2$, and
+$0.111^2\approx 1/82$. The step ratio
+$\norm{z^{k+1}-p^k}/d_k$ equals $1.35\times10^{-3}$, far below the bound
+$1$. The product $1.006\times\tfrac12\times5.39\times10^4\times
+(1.35\times10^{-3})^2$ is the observed constant $0.049$.
 
 \begin{table}[ht]
 \caption{cCRM for Problem B, in $512$-bit arithmetic.}
@@ -1501,9 +1496,9 @@ epigraph~\cite{Bauschke:2016}; two ellipses are not covered by those
 results, but the behavior is the same. On Problem C, cCRM and DR are
 comparable, with medians of $12$ and $11$ projections, and both are much
 faster than MAP, whose cost depends strongly on the starting point. In
-Problems B and C the time per projection lies between $3$ and $5$
-microseconds for all three methods, so the circumcenter adds little to
-the cost of cCRM.
+Problems B and C the median time divided by the median number of
+projections differs by less than $20\%$ among the three methods, so the
+circumcenter adds little to the cost of cCRM.
 
 \begin{figure}[ht]
 \centering
@@ -1552,17 +1547,17 @@ the cost of cCRM.
 \toprule
 Problem & Method & median & $90\%$ & maximum & time ($\mu$s) \\
 \midrule
-A & cCRM & $12$ & $12$ & $12$ & $4.1$ \\
-  & MAP & $52$ & $54$ & $54$ & $13.2$ \\
-  & DR & $3$ & $7$ & $7$ & $2.4$ \\
+A & cCRM & $12$ & $12$ & $12$ & $4.0$ \\
+  & MAP & $52$ & $54$ & $54$ & $12.7$ \\
+  & DR & $3$ & $7$ & $7$ & $2.3$ \\
 \midrule
-B & cCRM & $12$ & $12$ & $12$ & $56.2$ \\
-  & MAP & $16$ & $18$ & $18$ & $66.6$ \\
-  & DR & $21$ & $25$ & $29$ & $103.5$ \\
+B & cCRM & $12$ & $12$ & $12$ & $65.6$ \\
+  & MAP & $16$ & $18$ & $18$ & $83.3$ \\
+  & DR & $21$ & $25$ & $29$ & $127.4$ \\
 \midrule
-C & cCRM & $12$ & $16$ & $20$ & $43.9$ \\
-  & MAP & $46$ & $100$ & $164$ & $157.5$ \\
-  & DR & $11$ & $15$ & $15$ & $38.5$ \\
+C & cCRM & $12$ & $16$ & $20$ & $47.3$ \\
+  & MAP & $46$ & $100$ & $164$ & $168.2$ \\
+  & DR & $11$ & $15$ & $15$ & $40.4$ \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -1574,9 +1569,10 @@ two sets are of class $\mathcal C^2$ at the limit and the error bound
 holds there, with a constant given by the curvatures and the error-bound
 modulus (Theorem~\ref{thm:main}), and that the same is true when one of
 the sets is an affine subspace meeting the interior of the other
-(Theorem~\ref{thm:affine}). In Example~\ref{ex:disks} the bound exceeds the observed constant by
-a factor of $1.8$, while Problem~B shows that it can be very pessimistic
-when the largest principal curvature is not the one the iteration sees.
+(Theorem~\ref{thm:affine}). In Example~\ref{ex:disks} the bound exceeds
+the observed constant by a factor of $1.8$, while in Problem~B it exceeds
+it by a factor of more than $10^7$: there the step sees only a small
+part of the largest curvature, and its length is about $10^{-3}d_k$.
 
 Several questions remain open. The first concerns two sets with
 different affine hulls, neither of them affine. For two ellipses lying
@@ -1589,8 +1585,8 @@ then equidistant from $z_C$ and its reflection through that plane, so
 it lies in the plane. We do not know whether quadratic convergence holds
 when $\bar z$ is a relative boundary point of both sets. The second
 question is whether the constant can be expressed through the curvature
-along the directions actually followed by the iterates, which would
-remove the gap seen in Problem~B. The third is the behavior with inexact
+in the direction of the step and through the length of the step, the two
+quantities that are far below their bounds in Problem~B. The third is the behavior with inexact
 projections, as in Problems B and C, where projections are computed by
 eigenvalue decompositions.
 
