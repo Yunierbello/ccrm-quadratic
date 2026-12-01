@@ -21,21 +21,25 @@
          (numeric, BigFloat 512 bits)
   [PASS] ||T(z^k) - z_C^k|| <= dist(z^k, X∩Y) for k = 0..5 (Lemma 2.8(c), from [8, Lemma 2.5])
          (numeric, BigFloat 512 bits)
-  [PASS] z_C^k ∉ Y for k = 0..5, so the constant max(κ_X, κ_Y)/(2ω) applies
+  [PASS] z_C^k ∉ Y for k = 0..5 (consistent with Lemma 2.8(b), since the iterates are not in X ∩ Y)
          (numeric, BigFloat 512 bits)
   [PASS] along the bisector of the normals the ratio tends to cos(θ/2) = 1/4, hence ω <= 1/4
          (numeric, BigFloat 512 bits)  <ν_X, ν_Y> = -0.875000, ratio at t = 1e-40: 0.250000000000
   [PASS] ω = 1/4: the minimum of the ratio on circles of radius 1e-10, 1e-20, 1e-40 tends to 1/4
          (numeric, BigFloat 512 bits; 7200 directions per circle)  0.25000000002344, 0.25000000000000, 0.25000000000000
-   theorem constant C = max(κ/2, 2κ/3)/ω = 1.333333; improved C0 = κ/(2ω) = 1.000000
-  [PASS] observed constant 0.5551 is below C0 = 1 and C = 4/3
+   theorem constant C = max(κ_X, κ_Y)/(2ω) = 1.000000
+  [PASS] observed constant 0.5551 is below C = κ/(2ω) = 1, smaller by a factor of 1.8
          (numeric, BigFloat 512 bits)
 
 (2)-(4) structural lemmas of Section 2.5 on random instances
   [PASS] Lemma 2.1: four-projection step = five-projection step on 1000 random points
          (numeric, BigFloat 512 bits)
-  [PASS] Lemma 2.8(a): ||z_C - s||^2 <= ||w - s||^2 - (3/4)||w - p||^2 on 3000 (z, s) pairs
+  [PASS] Lemma 2.8(a): ||z_C - s|| <= ||w - s|| <= ||z - s|| on 3000 (z, s) pairs
          (numeric, BigFloat 512 bits)  smallest slack 1e-155
+  [PASS] Lemma 2.8(b): z_C ∈ X ∪ Y implies z_C ∈ X ∩ Y on 1000 points (discs and ellipses)
+         (numeric, BigFloat 512 bits)  348 of the points have z_C ∈ X ∪ Y
+  [PASS] Lemma 2.8(b): no point with z_C in exactly one of X, Y on 84600 random (z, X, Y) triples
+         (numeric, Float64, tolerance 1e-12)  66072 triples with z_C ∈ X ∪ Y
   [PASS] [8, Lemma 2.5] at z_C: ||Tz - s||^2 <= ||z_C - s||^2 - ||z_C - Tz||^2 on 3000 pairs
          (numeric, BigFloat 512 bits)
   [PASS] Lemma 2.8(c): ||Tz - z_C|| <= dist(z, X∩Y) on 500 random points (discs)
@@ -128,15 +132,24 @@
   [PASS] Example 4.3(i): on 300 random unit tangent directions the quotient is <= κ_X/2
          (numeric, BigFloat 512 bits)  max 4.9012716722, κ_X/2 = 5.7735026919
 
-(13) Problem B (Section 6): the centralized points z_C^k stay outside Y
-   k = 0: dist(z_C, Y) = 3.944e-03, dist(z_C, X) = 3.738e-02
-   k = 1: dist(z_C, Y) = 5.443e-05, dist(z_C, X) = 2.217e-04
-   k = 2: dist(z_C, Y) = 7.869e-10, dist(z_C, X) = 7.150e-09
-   k = 3: dist(z_C, Y) = 4.550e-17, dist(z_C, X) = 4.131e-16
-   k = 4: dist(z_C, Y) = 1.522e-31, dist(z_C, X) = 1.382e-30
-   k = 5: dist(z_C, Y) = 1.705e-60, dist(z_C, X) = 1.548e-59
-   k = 6: dist(z_C, Y) = 2.137e-118, dist(z_C, X) = 1.940e-117
-  [PASS] Problem B: z_C^k ∉ X ∪ Y for k = 0..6 (Case 3 of Theorem 3.1 at every step)
+(13) Problem B (Section 6): factors of Remark 3.1
+   k=3: dX>dY: true, d/dX = 1.0062, 2dX/|T-p|^2 = 5.3891e+04 (= 0.0122 κ_X), component = 0.1106, |T-p|/d_k = 1.3479e-03, product = 0.049264, q_k = 0.049264
+   k=4: dX>dY: true, d/dX = 1.0062, 2dX/|T-p|^2 = 5.3891e+04 (= 0.0122 κ_X), component = 0.1106, |T-p|/d_k = 1.3479e-03, product = 0.049262, q_k = 0.049262
+   k=5: dX>dY: true, d/dX = 1.0062, 2dX/|T-p|^2 = 5.3891e+04 (= 0.0122 κ_X), component = 0.1106, |T-p|/d_k = 1.3479e-03, product = 0.049262, q_k = 0.049262
+  [PASS] Problem B: z_C^k ∉ X ∪ Y for k = 0..5 (Case 2 of Theorem 3.1 at every step)
          (numeric, BigFloat 512 bits)
+  [PASS] Problem B: for k = 3, 4, 5 the larger distance is dist(z^{k+1}, X), d_{k+1}/dist = 1.006 (3 decimals)
+         (numeric, BigFloat 512 bits)
+  [PASS] Problem B: 2 dist(z^{k+1},X)/|z^{k+1}-p^k|^2 = 5.39e4 (about κ_X/82), component 0.111, step ratio 1.35e-3
+         (numeric, BigFloat 512 bits)  κ_X = 4.4084e+06, κ_X/(2dX/|T-p|^2) = 81.80
+  [PASS] Problem B: the product of the three factors equals the quotient d_{k+1}/d_k^2 (relative 1e-10)
+         (numeric, BigFloat 512 bits)
+
+(14) Example 5.2, beta = 1/100: curvature, error-bound modulus and the constant of Theorem 4.1
+   α = 1.5: κ_X = 2.999282, ω (circle 1e-30) = 0.155728, C = κ_X/(2ω) = 9.6299, observed 3.62
+   α = 2.0: κ_X = 1.885732, ω (circle 1e-30) = 0.098624, C = κ_X/(2ω) = 9.5602, observed 4.27
+   α = 3.0: κ_X = 1.255955, ω (circle 1e-30) = 0.069362, C = κ_X/(2ω) = 9.0537, observed 4.30
+  [PASS] Example 5.2: C = 9.63, 9.56, 9.05 for α = 1.5, 2, 3, above the observed 3.62, 4.27, 4.30
+         (numeric, BigFloat 512 bits, 7200 directions)
 ------------------------------------------------------------------------
-45 checks: 45 PASS, 0 FAIL
+51 checks: 51 PASS, 0 FAIL

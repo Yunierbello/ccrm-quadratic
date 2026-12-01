@@ -12,7 +12,7 @@
     7    3.7292e-154
   limit = (2.016641, 0.399679), kappa_X = 1.073503, kappa_Y = 0.215001
   cos(angle between outward normals) = -0.661201, cos(theta/2) = 0.411582, min ratio on circle 1e-30 = 0.411646
-  bound C = max(kX/2, 2kY/3)/omega = 1.3041;  C0 = max(kX,kY)/(2 omega) = 1.3041;  z_C in Y at some step: false
+  constant of Theorem 3.1: C = max(kX,kY)/(2 omega) = 1.3041;  z_C in Y at some step: false
   [PASS] (A) iterates converge to the upper crossing (2.017, 0.400)
          (numeric, BigFloat 512 bits)
   [PASS] (A) kappa_X = 1.074, kappa_Y = 0.215 at the limit (3 decimals)
@@ -21,10 +21,10 @@
          (numeric, BigFloat 512 bits, 7200 directions)
   [PASS] (A) quadratic ratios: q_2 = 0.0945, q_3 = q_4 = q_5 = 0.0942 (4 decimals), |q_5 - q_4| < 1e-6
          (numeric, BigFloat 512 bits)  q_1..q_5 = 0.100037, 0.094531, 0.094206, 0.094205, 0.094205
-  [PASS] (A) z_C^k never lies in Y along the trajectory (improved constant C0 applies)
+  [PASS] (A) z_C^k never lies in Y along the trajectory (consistent with Lemma 2.8(b))
          (numeric, BigFloat 512 bits)
-  [PASS] (A) observed ratio is below C0
-         (numeric, BigFloat 512 bits)  C0 = 1.3041
+  [PASS] (A) observed ratio is below C = 1.304
+         (numeric, BigFloat 512 bits)  C = 1.3041
   cCRM  projections to 1e-10: 12   (final dist 8.59e-11)
   MAP   projections to 1e-10: 54   (final dist 8.07e-11)
   DR    projections to 1e-10: 5   (final dist 0.00e+00)
@@ -36,9 +36,9 @@
          (numeric, Float64)
   (A) random starts in [-3,6] x [-4,4] outside X ∩ Y  (1000 starting points)
     method    median       90%       max     fails  median time
-    cCRM          12        12        12         0        4.1 µs
-    MAP           52        54        54         0       13.2 µs
-    DR             3         7         7         0        2.4 µs
+    cCRM          12        12        12         0        4.0 µs
+    MAP           52        54        54         0       12.7 µs
+    DR             3         7         7         0        2.3 µs
 
 ========================================================================
 (B) Fixed-trace spectral feasibility in S^8
@@ -65,9 +65,9 @@
   DR    projections to 1e-10: 23   (final dist 9.74e-16)
   (B) random starts P_L(G + G'), G with N(0,1) entries  (100 starting points)
     method    median       90%       max     fails  median time
-    cCRM          12        12        12         0       56.2 µs
-    MAP           16        18        18         0       66.6 µs
-    DR            21        25        29         0      103.5 µs
+    cCRM          12        12        12         0       65.6 µs
+    MAP           16        18        18         0       83.3 µs
+    DR            21        25        29         0      127.4 µs
 
 ========================================================================
 (C) SDP feasibility: PSD cone of S^6 and {<A_i,S> = <A_i,I>, i = 1..4}
@@ -94,9 +94,9 @@
   DR    projections to 1e-10: 11   (final dist 6.53e-15)
   (C) random starts G + G', G with N(0,1) entries  (100 starting points)
     method    median       90%       max     fails  median time
-    cCRM          12        16        20         0       43.9 µs
-    MAP           46       100       164         0      157.5 µs
-    DR            11        15        15         0       38.5 µs
+    cCRM          12        16        20         0       47.3 µs
+    MAP           46       100       164         0      168.2 µs
+    DR            11        15        15         0       40.4 µs
 
 wrote results/*.csv and figures/convergence_{ellipses,spectral,sdp}.svg
 ------------------------------------------------------------------------
