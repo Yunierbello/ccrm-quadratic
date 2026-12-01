@@ -127,5 +127,16 @@
          (numeric, BigFloat 512 bits)  ratios 5.7735026919, 5.7735026919, 5.7735026919, 5.7735026919; κ_X/2 = 5.7735026919
   [PASS] Example 4.3(i): on 300 random unit tangent directions the quotient is <= κ_X/2
          (numeric, BigFloat 512 bits)  max 4.9012716722, κ_X/2 = 5.7735026919
+
+(13) Problem B (Section 6): the centralized points z_C^k stay outside Y
+   k = 0: dist(z_C, Y) = 3.944e-03, dist(z_C, X) = 3.738e-02
+   k = 1: dist(z_C, Y) = 5.443e-05, dist(z_C, X) = 2.217e-04
+   k = 2: dist(z_C, Y) = 7.869e-10, dist(z_C, X) = 7.150e-09
+   k = 3: dist(z_C, Y) = 4.550e-17, dist(z_C, X) = 4.131e-16
+   k = 4: dist(z_C, Y) = 1.522e-31, dist(z_C, X) = 1.382e-30
+   k = 5: dist(z_C, Y) = 1.705e-60, dist(z_C, X) = 1.548e-59
+   k = 6: dist(z_C, Y) = 2.137e-118, dist(z_C, X) = 1.940e-117
+  [PASS] Problem B: z_C^k ∉ X ∪ Y for k = 0..6 (Case 3 of Theorem 3.1 at every step)
+         (numeric, BigFloat 512 bits)
 ------------------------------------------------------------------------
-44 checks: 44 PASS, 0 FAIL
+45 checks: 45 PASS, 0 FAIL
