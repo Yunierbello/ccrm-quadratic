@@ -21,7 +21,7 @@ check fails.
 │   │                         # Dykstra's algorithm, PASS/FAIL ledger
 │   ├── problems.jl           # projections: ellipse, ball, fixed-trace spectral set,
 │   │                         # PSD cone, affine subspaces of symmetric matrices
-│   ├── verify_numerics.jl    # BigFloat checks of the lemmas and examples (44 checks)
+│   ├── verify_numerics.jl    # BigFloat checks of the lemmas and examples (45 checks)
 │   ├── run_experiments.jl    # Section 6: Problems A, B, C (15 checks), Tables 3-6, Figure 1
 │   ├── problem_c_limits.jl   # Problem C: limits from the random starts, choice of z^0 (1 check)
 │   └── Project.toml
@@ -70,6 +70,7 @@ epigraph example with β = 0, which loses many digits to cancellation).
 | Example 5.2, β = 0 | the seven expansion coefficients for α ∈ {1.5, 2, 2.5, 3}; iterates stay on {y = 0}; rate 1 − 1/α; the sequences for the half-plane and the line coincide |
 | Example 5.2, β = 1/100 | quotients 3.62, 4.27, 4.30 for α = 1.5, 2, 3 |
 | Section 7 | two ellipses in different planes of R^3: quotient 0.1471 |
+| Section 6, Problem B | the centralized points z_C^k stay outside X ∪ Y, so the constant C0 of Theorem 3.1 applies |
 
 `run_experiments.jl` runs cCRM in 512-bit arithmetic for Tables 3-5, and cCRM,
 MAP and DR in `Float64` for Figure 1 and Table 6.
