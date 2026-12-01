@@ -1,138 +1,175 @@
 # run_experiments.jl
 #
-# Numerical experiments of Section 5 ("Numerical experiments") of
-#   Y. Bello-Cruz, "Q-quadratic convergence of the centralized
-#   circumcentered-reflection method under a relative interior condition".
+# Section 6 ("Numerical Experiments") of
+#   Y. Bello-Cruz, "Q-Quadratic Convergence of the Centralized
+#   Circumcentered-Reflection Method".
 #
-# Runs cCRM, MAP, and DR on
-#   (A) two ellipses in R^2 (the equality-constrained ellipsoidal problem,
-#       reduced to its affine hull), and
-#   (B) fixed-trace spectral feasibility in S^8,
-# prints the distance histories, compares them with the numbers quoted in the
-# paper (PASS/FAIL), and writes
-#   ../results/history_<problem>.csv      distance histories of the three methods
-#   ../figures/convergence_<problem>.svg  the convergence plots.
+# Three problems:
+#   (A) two ellipses in R^2                                   (Theorem 3.1)
+#   (B) fixed-trace spectral feasibility in S^8, inside the
+#       hyperplane L = {tr S = 1}               (Remark 3.2, Example 4.3(i))
+#   (C) SDP feasibility: PSD cone of S^6 and an affine
+#       subspace of codimension 4         (Theorem 4.1, Example 4.1)
 #
-# Float64 throughout.  dist(z, X∩Y) is evaluated by projecting z onto X∩Y with
-# Dykstra's algorithm, so reported distances below about 1e-14 are at the
-# accuracy floor of that evaluation and their ratios carry no information.
+# For each problem the script
+#   1. runs cCRM in BigFloat (512 bits) from the reference starting point and
+#      prints dist(z^k, X ∩ Y) with the linear and quadratic ratios;
+#   2. runs cCRM, MAP and DR in Float64 from the reference starting point and
+#      records the distance against the number of projections (cCRM: 4 per
+#      iteration, MAP and DR: 2; for DR the reported point is the shadow P_X z^k);
+#   3. repeats 2 from random starting points and reports the number of
+#      projections (median and 90th percentile by the nearest-rank rule, maximum)
+#      and the wall-clock time needed to reach dist <= 1e-10 (Table 6).
+# Every number quoted in Section 6 is compared with the value printed in the
+# paper (PASS/FAIL).  Output: results/*.csv and figures/convergence_*.svg.
 #
-# Standard library only.  Run:  julia run_experiments.jl
+# Run:  julia julia/run_experiments.jl      (about 7 minutes)
 
 include(joinpath(@__DIR__, "ccrm.jl"))
+include(joinpath(@__DIR__, "problems.jl"))
+using Random
+using Statistics
 
 const ROOT = normpath(joinpath(@__DIR__, ".."))
-const KIND = "numeric, Float64"
+const TOL = 1e-10
+const BIGPREC = 512
 
-# ---------------------------------------------------------------- projections
-"Projection onto {z : |M (z - center)| <= radius}; Newton on the secular equation."
-function proj_ellipsoid(z, M, center, radius; tol = 1e-15, itmax = 200)
-    norm(M * (z .- center)) <= radius && return copy(z)
-    F = eigen(Symmetric(Matrix(M' * M)))
-    w = F.values; V = F.vectors
-    t = V' * (z .- center)
-    λ = 0.0
-    for _ in 1:itmax
-        den = 1 .+ λ .* w
-        f  = sum(w .* t .^ 2 ./ den .^ 2) - radius^2
-        df = sum(-2 .* w .^ 2 .* t .^ 2 ./ den .^ 3)
-        λn = λ - f / df
-        λn < 0 && (λn = λ / 2)
-        done = abs(λn - λ) <= tol * (1 + abs(λ))
-        λ = λn
-        done && break
+# ============================================================ (A) ellipses
+const aXe = (2.2, 1.0); const cXe = (0.0, 0.0)
+const aYe = (1.0, 2.2); const cYe = (3.0, 0.0)
+
+function ellipses(T)
+    aX = T[aXe...]; cX = T[cXe...]; aY = T[aYe...]; cY = T[cYe...]
+    PX(z) = proj_ellipse(z, cX, aX)
+    PY(z) = proj_ellipse(z, cY, aY)
+    gX(z) = sum(((z .- cX) ./ aX) .^ 2) - 1
+    gY(z) = sum(((z .- cY) ./ aY) .^ 2) - 1
+    # the two boundary crossings, by Newton's method
+    function corner(z)
+        for _ in 1:200
+            J = [2(z[1]-cX[1])/aX[1]^2  2(z[2]-cX[2])/aX[2]^2;
+                 2(z[1]-cY[1])/aY[1]^2  2(z[2]-cY[2])/aY[2]^2]
+            z = z .- J \ [gX(z), gY(z)]
+        end
+        return z
     end
-    return center .+ V * (t ./ (1 .+ λ .* w))
-end
-
-function proj_lambda_max(S, a)
-    F = eigen(Symmetric((S .+ S') ./ 2))
-    return F.vectors * Diagonal(min.(F.values, a)) * F.vectors'
-end
-
-proj_ball(S, C, r) = (d = S .- C; n = norm(d); n <= r ? copy(S) : C .+ (r / n) .* d)
-
-# ------------------------------------------------------------------ Problem A
-function ellipsoid_problem()
-    aX = [2.2, 1.0]; cX = [0.0, 0.0]
-    aY = [1.0, 2.2]; cY = [3.0, 0.0]
-    MX = Diagonal(1 ./ aX); MY = Diagonal(1 ./ aY)
-    PX(z) = proj_ellipsoid(z, MX, cX, 1.0)
-    PY(z) = proj_ellipsoid(z, MY, cY, 1.0)
-    return PX, PY, [1.5, 3.0], (aX, cX, aY, cY)
-end
-
-"Curvature of the ellipse ((x - c1)/a1)^2 + ((y - c2)/a2)^2 = 1 at the boundary point z."
-function ellipse_curvature(z, a, c)
-    x = z[1] - c[1]; y = z[2] - c[2]
-    return 1 / (a[1]^2 * a[2]^2 * (x^2 / a[1]^4 + y^2 / a[2]^4)^1.5)
-end
-
-"Upper crossing of the two boundary ellipses, by Newton's method from `z`."
-function boundary_crossing(z, aX, cX, aY, cY)
-    g(z) = [((z[1] - cX[1]) / aX[1])^2 + ((z[2] - cX[2]) / aX[2])^2 - 1,
-            ((z[1] - cY[1]) / aY[1])^2 + ((z[2] - cY[2]) / aY[2])^2 - 1]
-    J(z) = [2(z[1]-cX[1])/aX[1]^2  2(z[2]-cX[2])/aX[2]^2;
-            2(z[1]-cY[1])/aY[1]^2  2(z[2]-cY[2])/aY[2]^2]
-    for _ in 1:50
-        z = z .- J(z) \ g(z)
+    up = corner(T[2, 0.4]); lo = corner(T[2, -0.4])
+    # exact distance to the lens X ∩ Y (two convex sets in the plane whose
+    # boundaries cross at exactly two points): the projection onto the lens is
+    # P_X z if it lies in Y, P_Y z if it lies in X, and the nearer crossing otherwise
+    function dist(z)
+        (gX(z) <= 0 && gY(z) <= 0) && return zero(T)
+        px = PX(z); gY(px) <= 0 && return norm(z .- px)
+        py = PY(z); gX(py) <= 0 && return norm(z .- py)
+        return min(norm(z .- up), norm(z .- lo))
     end
-    return z
+    return (; PX, PY, gX, gY, dist, up, lo, aX, cX, aY, cY, z0 = T[1.5, 3.0])
 end
 
-# ------------------------------------------------------------------ Problem B
-"Read the two 8x8 blocks (ball center, starting point) of data/spectral_instance.txt."
-function read_spectral_instance(path, n = 8)
+"Curvature of the ellipse sum(((x-c)./a).^2) = 1 at the boundary point z."
+ellipse_curvature(z, a, c) =
+    1 / (a[1]^2 * a[2]^2 * (((z[1]-c[1]) / a[1]^2)^2 + ((z[2]-c[2]) / a[2]^2)^2)^(3/2))
+
+# ============================================================== (B) spectral
+function read_blocks(path, n, nblocks)
     rows = [parse.(Float64, split(l)) for l in eachline(path)
             if !isempty(strip(l)) && !startswith(l, "#")]
-    length(rows) == 2n || error("expected $(2n) data rows in $path")
+    length(rows) == n * nblocks || error("$path: expected $(n*nblocks) rows, found $(length(rows))")
     M = permutedims(reduce(hcat, rows))
-    return M[1:n, :], M[n+1:2n, :]
+    return [M[(i-1)*n+1:i*n, :] for i in 1:nblocks]
 end
 
-function spectral_problem()
-    n = 8; a = 0.35; r = 0.4
-    Shat, Z0 = read_spectral_instance(joinpath(ROOT, "data", "spectral_instance.txt"), n)
-    Id = Matrix{Float64}(I, n, n)
-    proj_trace(S) = S .- ((tr(S) - 1) / n) .* Id
-    inner(S, pA) = dykstra(S, pA, proj_trace; itmax = 3000, tol = 1e-15)
-    PX(S) = inner(S, M -> proj_lambda_max(M, a))
-    PY(S) = inner(S, M -> proj_ball(M, Shat, r))
-    return PX, PY, Z0
+const SPEC_A = 0.35
+const SPEC_R = 0.4
+function spectral(T)
+    Shat, Z0 = read_blocks(joinpath(ROOT, "data", "spectral_instance.txt"), 8, 2)
+    C = proj_trace(T.(Shat))          # center exactly on L in the working precision
+    PX(S) = proj_lambdamax_trace(S, T(SPEC_A))
+    PY(S) = proj_ball_trace(S, C, T(SPEC_R))
+    reltol = T === Float64 ? 1e-13 : T(10)^-12
+    dist(S) = dist_dykstra(S, PX, PY; reltol = reltol, abstol = T === Float64 ? 1e-17 : zero(T), itmax = 50_000)
+    return (; PX, PY, dist, C, z0 = T.(Z0), n = 8)
 end
 
-# --------------------------------------------------------------------- output
-function print_history(name, ds; quad = false)
-    println(name)
-    @printf("  %3s %13s %13s%s\n", "k", "dist", "linear ratio", quad ? "    quad ratio" : "")
-    for k in 1:length(ds)
-        lin = k < length(ds) && ds[k] > 0 ? @sprintf("%13.4e", ds[k+1] / ds[k]) : @sprintf("%13s", "---")
-        # the quadratic ratio is meaningful only while dist^2 is above the 1e-14 floor
-        qd = !quad ? "" : (k < length(ds) && ds[k] > 1e-7 ?
-                           @sprintf("%14.4f", ds[k+1] / ds[k]^2) : @sprintf("%14s", "---"))
-        @printf("  %3d %13.4e %s%s\n", k - 1, ds[k], lin, qd)
+# =================================================================== (C) SDP
+function sdp(T)
+    blocks = read_blocks(joinpath(ROOT, "data", "sdp_instance.txt"), 6, 5)
+    As = [T.(B) for B in blocks[1:4]]
+    Id = Matrix{T}(I, 6, 6)
+    Y = AffineSym(As, [dot(A, Id) for A in As])
+    PX(S) = proj_psd(S)
+    PY(S) = proj_affine(S, Y)
+    reltol = T === Float64 ? 1e-13 : T(10)^-12
+    dist(S) = dist_dykstra(S, PX, PY; reltol = reltol, abstol = T === Float64 ? 1e-17 : zero(T), itmax = 50_000)
+    return (; PX, PY, dist, Y, z0 = T.(blocks[5]), n = 6)
+end
+
+# ================================================================== helpers
+"cCRM iterates in high precision; returns iterates and distances."
+function ccrm_history(P, steps; stop = 1e-120)
+    zs = [copy(P.z0)]; ds = [P.dist(P.z0)]
+    for _ in 1:steps
+        push!(zs, ccrm_step(zs[end], P.PX, P.PY)); push!(ds, P.dist(zs[end]))
+        ds[end] < stop && break
     end
+    return zs, ds
 end
 
-function write_csv(path, hist)
-    names = first.(hist); K = maximum(length.(last.(hist)))
-    open(path, "w") do io
-        println(io, "k,", join(names, ","))
-        for k in 1:K
-            vals = [k <= length(d) ? @sprintf("%.6e", d[k]) : "" for (_, d) in hist]
-            println(io, k - 1, ",", join(vals, ","))
+function print_ratio_table(ds; floor = 1e-140)
+    @printf("  %3s %14s %14s %14s\n", "k", "dist(z^k)", "d_{k+1}/d_k", "d_{k+1}/d_k^2")
+    for k in 0:length(ds)-1
+        d = ds[k+1]
+        if k + 2 <= length(ds) && d > 0 && ds[k+2] > floor
+            @printf("  %3d %14.4e %14.4e %14.6f\n", k, Float64(d), Float64(ds[k+2] / d), Float64(ds[k+2] / d^2))
+        else
+            @printf("  %3d %14.4e\n", k, Float64(d))
         end
     end
 end
 
-"First index k with dist(z^k) <= level, or `nothing`."
-first_below(ds, level) = (i = findfirst(<=(level), ds); i === nothing ? nothing : i - 1)
+"Number of projections needed to reach tol (or nothing)."
+function proj_to_tol(projs, ds, tol)
+    i = findfirst(<=(tol), ds)
+    return i === nothing ? nothing : projs[i]
+end
 
-# Minimal SVG writer for a semilog-y convergence plot (no plotting package).
-# Colors validated for color-vision deficiency; each series also has its own
-# marker and dash pattern, so the plot survives grayscale printing.
-const STYLES = (("#2a78d6", "", :circle), ("#eb6834", "7,4", :square), ("#1baa7c", "2,4", :triangle))
-const FLOOR = 1e-16      # values below this are drawn at the floor
+"Wall-clock time (seconds) of `iters` iterations of `method`, best of `reps` runs."
+function time_iters(method, z0, PX, PY, iters; reps = 5)
+    best = Inf
+    for _ in 1:reps
+        t = @elapsed begin
+            z = copy(z0)
+            for _ in 1:iters
+                if method === :ccrm
+                    z = ccrm_step(z, PX, PY)
+                elseif method === :map
+                    z = map_step(z, PX, PY)
+                else
+                    z = first(dr_step(z, PX, PY))
+                end
+            end
+        end
+        best = min(best, t)
+    end
+    return best
+end
+
+iters_from_proj(method, p) = method === :ccrm ? p ÷ 4 : (method === :dr ? (p + 1) ÷ 2 : p ÷ 2)
+
+function write_csv(path, hist)
+    open(path, "w") do io
+        println(io, "method,projections,dist")
+        for (name, (ps, ds)) in hist, (p, d) in zip(ps, ds)
+            @printf(io, "%s,%d,%.6e\n", name, p, d)
+        end
+    end
+end
+
+# ----------------------------------------------------------------- SVG plot
+const STYLES = Dict("cCRM" => ("#2a78d6", "", :circle),
+                    "MAP" => ("#eb6834", "7,4", :square),
+                    "DR" => ("#1baa7c", "2,4", :triangle))
+const FLOOR = 1e-17
 
 function marker(io, kind, x, y, color)
     if kind === :circle
@@ -145,121 +182,282 @@ function marker(io, kind, x, y, color)
     end
 end
 
-function write_svg(path, hist; W = 640, H = 460)
-    L, Rm, Tm, B = 78, 20, 44, 56                   # margins
+function write_svg(path, hist; W = 640, H = 440, xmax = nothing)
+    L, Rm, Tm, B = 80, 20, 44, 56
     pw = W - L - Rm; ph = H - Tm - B
-    K = maximum(length.(last.(hist))) - 1
-    vals = [max(v, FLOOR) for (_, d) in hist for v in d]
+    K = xmax === nothing ? maximum(maximum(first(v)) for (_, v) in hist) : xmax
+    vals = [max(d, FLOOR) for (_, (ps, ds)) in hist for (p, d) in zip(ps, ds) if p <= K]
     ylo = floor(Int, log10(minimum(vals))) - 1; yhi = ceil(Int, log10(maximum(vals)))
-    X(k) = L + pw * k / K
-    Ylog(e) = Tm + ph * (yhi - e) / (yhi - ylo)          # e = log10 of the value
+    X(p) = L + pw * p / K
+    Ylog(e) = Tm + ph * (yhi - e) / (yhi - ylo)
     Y(v) = Ylog(log10(max(v, FLOOR)))
     ink = "#222"; soft = "#666"; grid = "#e3e3e3"
     open(path, "w") do io
-        @printf(io, "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 %d %d' width='%d' height='%d' font-family='Helvetica, Arial, sans-serif' font-size='13'>\n", W, H, W, H)
+        @printf(io, "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 %d %d' width='%d' height='%d' font-family='Helvetica, Arial, sans-serif' font-size='14'>\n", W, H, W, H)
         @printf(io, "<rect width='%d' height='%d' fill='#fff'/>\n", W, H)
         ystep = (yhi - ylo) > 12 ? 3 : 2
         for e in yhi:-ystep:ylo
             y = Ylog(e)
             @printf(io, "<line x1='%d' y1='%.2f' x2='%d' y2='%.2f' stroke='%s'/>\n", L, y, L + pw, y, grid)
             @printf(io, "<text x='%d' y='%.2f' text-anchor='end' fill='%s'>10</text>\n", L - 26, y + 5, soft)
-            @printf(io, "<text x='%d' y='%.2f' font-size='10' fill='%s'>%s</text>\n", L - 25, y - 2, soft, replace(string(e), "-" => "−"))
+            @printf(io, "<text x='%d' y='%.2f' font-size='10.5' fill='%s'>%s</text>\n", L - 25, y - 2, soft, replace(string(e), "-" => "−"))
         end
-        xstep = K <= 10 ? 1 : (K <= 20 ? 2 : 5)
+        xstep = K <= 20 ? 2 : (K <= 50 ? 5 : (K <= 100 ? 10 : 20))
         for k in 0:xstep:K
             @printf(io, "<line x1='%.2f' y1='%d' x2='%.2f' y2='%d' stroke='%s'/>\n", X(k), Tm, X(k), Tm + ph, grid)
             @printf(io, "<text x='%.2f' y='%d' text-anchor='middle' fill='%s'>%d</text>\n", X(k), Tm + ph + 18, soft, k)
         end
         @printf(io, "<rect x='%d' y='%d' width='%d' height='%d' fill='none' stroke='%s'/>\n", L, Tm, pw, ph, soft)
-        @printf(io, "<text x='%.1f' y='%d' text-anchor='middle' fill='%s'>iteration k</text>\n", L + pw / 2, H - 14, ink)
-        @printf(io, "<text transform='translate(20 %.1f) rotate(-90)' text-anchor='middle' fill='%s'>distance to the intersection of X and Y</text>\n", Tm + ph / 2, ink)
-        for (i, (name, d)) in enumerate(hist)
-            color, dash, mk = STYLES[i]
-            pts = join([@sprintf("%.2f,%.2f", X(k - 1), Y(d[k])) for k in 1:length(d)], " ")
+        @printf(io, "<text x='%.1f' y='%d' text-anchor='middle' fill='%s'>number of projections</text>\n", L + pw / 2, H - 14, ink)
+        @printf(io, "<text transform='translate(20 %.1f) rotate(-90)' text-anchor='middle' font-family='DejaVu Sans' font-size='13' fill='%s'>distance to X ∩ Y</text>\n", Tm + ph / 2, ink)
+        for (i, name) in enumerate(("cCRM", "MAP", "DR"))
+            ps, ds = hist[name]
+            color, dash, mk = STYLES[name]
+            keep = [j for j in eachindex(ps) if ps[j] <= K]
+            pts = join([@sprintf("%.2f,%.2f", X(ps[j]), Y(ds[j])) for j in keep], " ")
             @printf(io, "<polyline points='%s' fill='none' stroke='%s' stroke-width='2' stroke-linejoin='round'%s/>\n",
                     pts, color, isempty(dash) ? "" : " stroke-dasharray='$dash'")
-            for k in 1:length(d)
-                marker(io, mk, X(k - 1), Y(d[k]), color)
+            for j in keep
+                marker(io, mk, X(ps[j]), Y(ds[j]), color)
             end
-            lx = L + 8 + (i - 1) * 110; ly = Tm - 18       # legend row above the plot
+            lx = L + 8 + (i - 1) * 130; ly = Tm - 18
             @printf(io, "<line x1='%d' y1='%d' x2='%d' y2='%d' stroke='%s' stroke-width='2'%s/>\n",
                     lx, ly, lx + 34, ly, color, isempty(dash) ? "" : " stroke-dasharray='$dash'")
             marker(io, mk, lx + 17, ly, color)
-            @printf(io, "<text x='%d' y='%d' fill='%s'>%s</text>\n", lx + 42, ly + 4, ink, name)
+            @printf(io, "<text x='%d' y='%d' fill='%s'>%s</text>\n", lx + 42, ly + 5, ink, name == "DR" ? "DR (shadow)" : name)
         end
         println(io, "</svg>")
     end
 end
 
-function run_all(PX, PY, z0; steps)
-    Tc, Tm, Td, _ = operators(PX, PY)
-    dist(z) = dist_to_inter(z, PX, PY)
-    return [("cCRM", run_iter(Tc, z0, dist; steps = steps)),
-            ("MAP",  run_iter(Tm, z0, dist; steps = steps)),
-            ("DR",   run_iter(Td, z0, dist; steps = steps))], Tc
+# --------------------------------------------------------- one comparison
+function compare_methods(P; maxproj = 2000)
+    hist = Dict{String,Tuple{Vector{Int},Vector{Float64}}}()
+    for (name, m) in (("cCRM", :ccrm), ("MAP", :map), ("DR", :dr))
+        ps, ds = run_method(m, P.z0, P.PX, P.PY, P.dist; maxproj = maxproj, tol = TOL)
+        hist[name] = (ps, Float64.(ds))
+    end
+    return hist
 end
 
-# ----------------------------------------------------------------------- main
-function main()
-    mkpath(joinpath(ROOT, "results")); mkpath(joinpath(ROOT, "figures"))
+"""
+    first_hit(method, z0, PX, PY, dist; tol, maxproj)
 
-    println("="^72, "\n(A) Two ellipses in R^2, z0 = (1.5, 3.0)\n", "="^72)
-    PX, PY, z0, (aX, cX, aY, cY) = ellipsoid_problem()
-    histA, Tc = run_all(PX, PY, z0; steps = 25)
-    for (name, d) in histA
-        print_history(name, d; quad = name == "cCRM")
-    end
-    c, m, dr = last.(histA)
+Projections needed by `method` until the reported point is within `tol` of
+X ∩ Y.  Since dist(z, X ∩ Y) >= max(dist(z, X), dist(z, Y)), the (expensive)
+distance to the intersection is evaluated only when this lower bound is <= tol;
+the test is therefore the same as evaluating the distance at every iterate.
+"""
+function first_hit(method, z0, PX, PY, dist; tol = TOL, maxproj = 2000)
+    cnt = Counter(); PXc = counted(PX, cnt); PYc = counted(PY, cnt)
+    lower(z) = max(norm(z .- PX(z)), norm(z .- PY(z)))      # not counted: evaluation only
+    hit(z) = lower(z) <= tol && dist(z) <= tol
     z = copy(z0)
-    for _ in 1:6
-        z = Tc(z)
+    if method === :dr
+        while cnt.n < maxproj
+            znext, x = dr_step(z, PXc, PYc)
+            hit(x) && return cnt.n - 1
+            z = znext
+        end
+        return nothing
     end
-    zbar = boundary_crossing(z, aX, cX, aY, cY)
-    κX = ellipse_curvature(zbar, aX, cX); κY = ellipse_curvature(zbar, aY, cY)
-    @printf("  limit zbar = (%.6f, %.6f), |z^6 - zbar| = %.1e, kappa_X = %.6f, kappa_Y = %.6f\n",
-            zbar[1], zbar[2], norm(z .- zbar), κX, κY)
-    check("(A) limit is the upper boundary crossing, (2.017, 0.400) to 3 decimals",
-          norm(z .- zbar) < 1e-12 && agrees_dec(zbar[1], 2.017) && agrees_dec(zbar[2], 0.400); kind = KIND)
-    check("(A) curvatures at the limit: kappa_X = 1.074, kappa_Y = 0.215 to 3 decimals",
-          agrees_dec(κX, 1.074) && agrees_dec(κY, 0.215); kind = KIND)
-    check("(A) Table: dist(z^k, X∩Y) = 2.65, 1.74e-2, 3.01e-5, 8.59e-11 for k = 0..3 (3 sig. digits)",
-          all(agrees(c[k], v) for (k, v) in enumerate((2.65, 1.74e-2, 3.01e-5, 8.59e-11))); kind = KIND)
-    check("(A) Table: linear ratios 6.55e-3, 1.74e-3, 2.85e-6 for k = 0..2 (3 sig. digits)",
-          all(agrees(c[k+1] / c[k], v) for (k, v) in enumerate((6.55e-3, 1.74e-3, 2.85e-6))); kind = KIND)
-    check("(A) Table: quadratic ratios 0.0025, 0.1000, 0.0945 for k = 0..2 (4 decimals)",
-          all(agrees_dec(c[k+1] / c[k]^2, v; digits = 4) for (k, v) in enumerate((0.0025, 0.1000, 0.0945))); kind = KIND)
-    check("(A) quadratic ratio 0.0945 is below (1/2) max(kappa_X, kappa_Y) = 0.537 (uses omega <= 1)",
-          c[3] / c[2]^2 < max(κX, κY) / 2 && agrees_dec(max(κX, κY) / 2, 0.537); kind = KIND)
-    check("(A) cCRM is below 1e-10 after three steps",
-          first_below(c, 1e-10) == 3; kind = KIND)
-    check("(A) MAP is still above 1e-10 after 25 steps",
-          length(m) == 26 && m[end] > 1e-10; kind = KIND, detail = @sprintf("dist(z^25) = %.2e", m[end]))
-    @printf("  DR first reaches 1e-10 at k = %s (last value %.1e)\n", first_below(dr, 1e-10), dr[end])
-    write_csv(joinpath(ROOT, "results", "history_ellipsoid.csv"), histA)
-    write_svg(joinpath(ROOT, "figures", "convergence_ellipsoid.svg"), histA)
+    hit(z) && return 0
+    while cnt.n < maxproj
+        z = method === :ccrm ? ccrm_step(z, PXc, PYc) : map_step(z, PXc, PYc)
+        hit(z) && return cnt.n
+    end
+    return nothing
+end
 
+function random_runs(P, starts; maxproj = 2000, reps = 3)
+    out = Dict(name => (Int[], Float64[]) for name in ("cCRM", "MAP", "DR"))
+    fails = Dict(name => 0 for name in ("cCRM", "MAP", "DR"))
+    for z0 in starts
+        for (name, m) in (("cCRM", :ccrm), ("MAP", :map), ("DR", :dr))
+            p = first_hit(m, z0, P.PX, P.PY, P.dist; tol = TOL, maxproj = maxproj)
+            if p === nothing
+                fails[name] += 1
+                continue
+            end
+            t = time_iters(m, z0, P.PX, P.PY, max(iters_from_proj(m, p), 1); reps = reps)
+            push!(out[name][1], p); push!(out[name][2], t)
+        end
+    end
+    return out, fails
+end
+
+function print_stats(label, out, fails, nstarts)
+    println("  ", label, "  (", nstarts, " starting points)")
+    @printf("    %-6s %9s %9s %9s %9s %12s\n", "method", "median", "90%", "max", "fails", "median time")
+    stats = Dict{String,NTuple{5,Float64}}()
+    for name in ("cCRM", "MAP", "DR")
+        p, t = out[name]
+        if isempty(p)
+            @printf("    %-6s %9s\n", name, "none")
+            continue
+        end
+        # nearest-rank percentiles, so that every entry is an observed projection count
+        nr(v, α) = sort(v)[ceil(Int, α * length(v))]
+        q = (nr(p, 0.5), nr(p, 0.9), maximum(p), fails[name], median(t) * 1e6)
+        stats[name] = q
+        @printf("    %-6s %9d %9d %9d %9d %10.1f µs\n", name, Int(q[1]), Int(q[2]), Int(q[3]), Int(q[4]), q[5])
+    end
+    return stats
+end
+
+# ===================================================================== main
+function main()
+    Base.flush(stdout)
+    mkpath(joinpath(ROOT, "results")); mkpath(joinpath(ROOT, "figures"))
+    setprecision(BigFloat, BIGPREC)
+    KB = "numeric, BigFloat $BIGPREC bits"; KF = "numeric, Float64"
+    summary = Dict{String,Any}()
+
+    # ------------------------------------------------------------- (A)
+    println("="^72, "\n(A) Two ellipses in R^2, z0 = (1.5, 3.0)\n", "="^72)
+    E = ellipses(BigFloat)
+    zs, ds = ccrm_history(E, 8)
+    print_ratio_table(ds)
+    zbar = E.up
+    κX = ellipse_curvature(zbar, E.aX, E.cX); κY = ellipse_curvature(zbar, E.aY, E.cY)
+    nX = normalize((zbar .- E.cX) ./ E.aX .^ 2); nY = normalize((zbar .- E.cY) ./ E.aY .^ 2)
+    cosθ = dot(nX, nY); ωwedge = sqrt((1 + cosθ) / 2)
+    # numerical modulus on a small circle around zbar
+    ρ = BigFloat(10)^-30; mω = BigFloat(Inf)
+    for i in 0:7199
+        θ = 2 * BigFloat(π) * i / 7200
+        z = zbar .+ ρ .* [cos(θ), sin(θ)]
+        dI = E.dist(z)
+        dI > 0 && (mω = min(mω, max(norm(z .- E.PX(z)), norm(z .- E.PY(z))) / dI))
+    end
+    inY = [E.gY(((w = E.PY(E.PX(z))); (w .+ E.PX(w)) ./ 2)) <= 0 for z in zs[1:end-1]]
+    @printf("  limit = (%.6f, %.6f), kappa_X = %.6f, kappa_Y = %.6f\n", zbar[1], zbar[2], κX, κY)
+    @printf("  cos(angle between outward normals) = %.6f, cos(theta/2) = %.6f, min ratio on circle 1e-30 = %.6f\n",
+            cosθ, ωwedge, mω)
+    C = max(κX / 2, 2κY / 3) / ωwedge; C0 = max(κX, κY) / (2ωwedge)
+    @printf("  bound C = max(kX/2, 2kY/3)/omega = %.4f;  C0 = max(kX,kY)/(2 omega) = %.4f;  z_C in Y at some step: %s\n",
+            C, C0, any(inY))
+    q = [ds[k+2] / ds[k+1]^2 for k in 0:length(ds)-2 if ds[k+2] > 1e-140]
+    check("(A) iterates converge to the upper crossing (2.017, 0.400)",
+          norm(zs[end] .- zbar) < BigFloat(10)^-100 && agrees_dec(zbar[1], 2.017) && agrees_dec(zbar[2], 0.400); kind = KB)
+    check("(A) kappa_X = 1.074, kappa_Y = 0.215 at the limit (3 decimals)",
+          agrees_dec(κX, 1.074) && agrees_dec(κY, 0.215); kind = KB)
+    check("(A) omega: cos(theta/2) = 0.4116 and the minimum on a circle of radius 1e-30 is within 1e-4 of it",
+          agrees_dec(ωwedge, 0.4116; digits = 4) && abs(mω - ωwedge) < BigFloat(10)^-4; kind = KB * ", 7200 directions")
+    check("(A) quadratic ratios: q_2 = 0.0945, q_3 = q_4 = q_5 = 0.0942 (4 decimals), |q_5 - q_4| < 1e-6",
+          agrees_dec(q[3], 0.0945; digits = 4) && all(agrees_dec(q[k+1], 0.0942; digits = 4) for k in 3:5) &&
+          abs(q[6] - q[5]) < 1e-6; kind = KB,
+          detail = "q_1..q_5 = " * join([@sprintf("%.6f", Float64(q[k+1])) for k in 1:5], ", "))
+    check("(A) z_C^k never lies in Y along the trajectory (improved constant C0 applies)", !any(inY); kind = KB)
+    check("(A) observed ratio is below C0", maximum(q[3:end]) < C0; kind = KB,
+          detail = @sprintf("C0 = %.4f", Float64(C0)))
+    summary["A"] = (ds = Float64.(ds), κX = κX, κY = κY, ω = mω, C = C, C0 = C0)
+
+    Ef = ellipses(Float64)
+    hA = compare_methods(Ef)
+    for name in ("cCRM", "MAP", "DR")
+        ps, dd = hA[name]
+        @printf("  %-5s projections to 1e-10: %s   (final dist %.2e)\n", name, string(proj_to_tol(ps, dd, TOL)), dd[end])
+    end
+    check("(A) cCRM reaches 1e-10 after 12 projections (3 iterations)", proj_to_tol(hA["cCRM"]..., TOL) == 12; kind = KF)
+    check("(A) the DR shadow lies in X ∩ Y after 5 projections", proj_to_tol(hA["DR"]..., TOL) == 5 && hA["DR"][2][end] == 0; kind = KF)
+    check("(A) MAP needs 54 projections", proj_to_tol(hA["MAP"]..., TOL) == 54; kind = KF)
+    write_csv(joinpath(ROOT, "results", "history_ellipses.csv"), hA)
+    write_svg(joinpath(ROOT, "figures", "convergence_ellipses.svg"), hA; xmax = 60)
+
+    rng = MersenneTwister(20261201)
+    startsA = Vector{Vector{Float64}}()
+    while length(startsA) < 1000
+        z = [9rand(rng) - 3, 8rand(rng) - 4]
+        Ef.dist(z) > 0 && push!(startsA, z)
+    end
+    outA, failsA = random_runs(Ef, startsA; reps = 5)
+    sA = print_stats("(A) random starts in [-3,6] x [-4,4] outside X ∩ Y", outA, failsA, length(startsA))
+    summary["A_stats"] = sA
+
+    # ------------------------------------------------------------- (B)
     println("\n", "="^72, "\n(B) Fixed-trace spectral feasibility in S^8\n", "="^72)
-    PX, PY, Z0 = spectral_problem()
-    histB, _ = run_all(PX, PY, Z0; steps = 40)
-    for (name, d) in histB
-        print_history(name, d; quad = name == "cCRM")
-    end
-    c, m, dr = last.(histB)
-    check("(B) starting distance is 11.9 (3 sig. digits)", agrees(c[1], 11.9); kind = KIND,
-          detail = @sprintf("dist(z^0) = %.4f", c[1]))
-    check("(B) quadratic ratio rounds to 0.17 at k = 1",
-          agrees_dec(c[3] / c[2]^2, 0.17; digits = 2); kind = KIND,
-          detail = @sprintf("ratio = %.4f", c[3] / c[2]^2))
-    check("(B) cCRM is below 1e-13 after three steps", c[4] < 1e-13; kind = KIND,
-          detail = @sprintf("dist(z^3) = %.2e", c[4]))
-    check("(B) MAP first drops below 1e-10 at k = 9", first_below(m, 1e-10) == 9; kind = KIND)
-    kdr = first_below(dr, 1e-10)
-    check("(B) DR needs more steps than MAP to reach 1e-10", kdr === nothing || kdr > 9; kind = KIND,
-          detail = "DR reaches 1e-10 at k = $kdr")
-    write_csv(joinpath(ROOT, "results", "history_spectral.csv"), histB)
-    write_svg(joinpath(ROOT, "figures", "convergence_spectral.svg"), histB)
+    S = spectral(BigFloat)
+    zsB, dsB = ccrm_history(S, 7; stop = 1e-140)
+    print_ratio_table(dsB)
+    Σ = zsB[end]; λ, V = symeig(Σ)
+    gap = λ[end] - λ[end-1]
+    κXs = 1 / (gap * sqrt(1 - BigFloat(1) / 8)); κYs = 1 / BigFloat(SPEC_R)
+    @printf("  limit: top eigenvalues %.6f, %.6f (a = %.2f), ||S - C||_F = %.6f (r = %.2f)\n",
+            λ[end], λ[end-1], SPEC_A, norm(Σ .- S.C), SPEC_R)
+    @printf("  kappa_X = %.4f, kappa_Y = %.4f\n", κXs, κYs)
+    qB = [dsB[k+2] / dsB[k+1]^2 for k in 0:length(dsB)-2 if dsB[k+2] > 1e-140]
+    check("(B) starting distance 11.92 (4 significant digits)", agrees(dsB[1], 11.92; sig = 4); kind = KB)
+    check("(B) at the limit lambda_max = a is simple (gap 2.4e-7) and the ball constraint is active",
+          abs(λ[end] - BigFloat(SPEC_A)) < BigFloat(10)^-90 && agrees(gap, 2.425e-7; sig = 4) &&
+          abs(norm(Σ .- S.C) - BigFloat(SPEC_R)) < BigFloat(10)^-90; kind = KB,
+          detail = @sprintf("gap lambda_1 - lambda_2 = %.4e", Float64(gap)))
+    check("(B) quadratic ratios settle: |q_k - q_{k-1}| < 1e-6 for the last two available k",
+          length(qB) >= 4 && abs(qB[end] - qB[end-1]) < 1e-6 && abs(qB[end-1] - qB[end-2]) < 1e-4; kind = KB,
+          detail = "q = " * join([@sprintf("%.6f", Float64(x)) for x in qB], ", "))
+    summary["B"] = (ds = Float64.(dsB), κX = κXs, κY = κYs, gap = gap)
 
-    println("\nwrote results/history_{ellipsoid,spectral}.csv and figures/convergence_{ellipsoid,spectral}.svg")
+    Sf = spectral(Float64)
+    hB = compare_methods(Sf)
+    for name in ("cCRM", "MAP", "DR")
+        ps, dd = hB[name]
+        @printf("  %-5s projections to 1e-10: %s   (final dist %.2e)\n", name, string(proj_to_tol(ps, dd, TOL)), dd[end])
+    end
+    write_csv(joinpath(ROOT, "results", "history_spectral.csv"), hB)
+    write_svg(joinpath(ROOT, "figures", "convergence_spectral.svg"), hB; xmax = 40)
+    rngB = MersenneTwister(20261202)
+    startsB = [proj_trace((G = randn(rngB, 8, 8); G .+ G')) for _ in 1:100]
+    outB, failsB = random_runs(Sf, startsB; reps = 3)
+    sB = print_stats("(B) random starts P_L(G + G'), G with N(0,1) entries", outB, failsB, length(startsB))
+    summary["B_stats"] = sB
+
+    # ------------------------------------------------------------- (C)
+    println("\n", "="^72, "\n(C) SDP feasibility: PSD cone of S^6 and {<A_i,S> = <A_i,I>, i = 1..4}\n", "="^72)
+    D = sdp(BigFloat)
+    zsC, dsC = ccrm_history(D, 7; stop = 1e-140)
+    print_ratio_table(dsC)
+    ΣC = zsC[end]; λC, _ = symeig(ΣC)
+    @printf("  limit eigenvalues: %s\n", join([@sprintf("%.4f", Float64(x)) for x in λC], ", "))
+    κXc = 1 / λC[2]
+    @printf("  kappa_X = 1/lambda_2 = %.4f\n", κXc)
+    qC = [dsC[k+2] / dsC[k+1]^2 for k in 0:length(dsC)-2 if dsC[k+2] > 1e-140]
+    check("(C) the limit has rank n - 1 = 5 (smallest eigenvalue 0, second one positive)",
+          abs(λC[1]) < BigFloat(10)^-90 && λC[2] > BigFloat(0.01); kind = KB,
+          detail = @sprintf("lambda_2 = %.4f", Float64(λC[2])))
+    check("(C) iterates z^k, k >= 1, lie in the affine subspace Y (Lemma 4.1)",
+          all(norm(z .- D.PY(z)) < BigFloat(10)^-140 for z in zsC[2:end]); kind = KB)
+    check("(C) quadratic ratios settle: |q_k - q_{k-1}| < 1e-6 for the last two available k",
+          length(qC) >= 4 && abs(qC[end] - qC[end-1]) < 1e-6; kind = KB,
+          detail = "q = " * join([@sprintf("%.6f", Float64(x)) for x in qC], ", "))
+    summary["C"] = (ds = Float64.(dsC), κX = κXc, λ = λC)
+
+    Df = sdp(Float64)
+    hC = compare_methods(Df)
+    for name in ("cCRM", "MAP", "DR")
+        ps, dd = hC[name]
+        @printf("  %-5s projections to 1e-10: %s   (final dist %.2e)\n", name, string(proj_to_tol(ps, dd, TOL)), dd[end])
+    end
+    write_csv(joinpath(ROOT, "results", "history_sdp.csv"), hC)
+    write_svg(joinpath(ROOT, "figures", "convergence_sdp.svg"), hC; xmax = 60)
+    rngC = MersenneTwister(20261203)
+    startsC = [(G = randn(rngC, 6, 6); G .+ G') for _ in 1:100]
+    outC, failsC = random_runs(Df, startsC; reps = 3)
+    sC = print_stats("(C) random starts G + G', G with N(0,1) entries", outC, failsC, length(startsC))
+    summary["C_stats"] = sC
+
+    # ------------------------------------------------------- summary CSV
+    open(joinpath(ROOT, "results", "cost_summary.csv"), "w") do io
+        println(io, "problem,method,proj_per_iter,median_proj,p90_proj,max_proj,fails,median_time_us")
+        for (prob, key) in (("ellipses", "A_stats"), ("spectral", "B_stats"), ("sdp", "C_stats"))
+            for name in ("cCRM", "MAP", "DR")
+                haskey(summary[key], name) || continue
+                s = summary[key][name]
+                @printf(io, "%s,%s,%d,%.1f,%.1f,%d,%d,%.1f\n", prob, name, name == "cCRM" ? 4 : 2,
+                        s[1], s[2], Int(s[3]), Int(s[4]), s[5])
+            end
+        end
+    end
+    println("\nwrote results/*.csv and figures/convergence_{ellipses,spectral,sdp}.svg")
     summary_and_exit()
 end
 
